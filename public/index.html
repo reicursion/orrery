@@ -866,7 +866,7 @@
         // UPDATES
         // Raise this number with every change you publish. Open pages compare it with the website's and offer Update.
         // ============================================================
-        const VERSION = 2;
+        const VERSION = 3;
         let newerReady = false, lookedAt = 0;
 
         async function checkNewer(asked = false) {
@@ -3692,7 +3692,7 @@
     <!-- Phase 3: Free Firebase Spark Sync (Auth + Firestore) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCustomToken, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signInWithCustomToken, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const CUSTOM_CFG_KEY = 'orrery_custom_firebase_cfg_v1';
@@ -3941,6 +3941,20 @@
             signInGoogle: async () => {
                 if (!auth) {
                     window.OrreryBridge?.showToast('Add your Firebase Config below first');
+                    return;
+                }
+                // Google refuses its sign-in page inside an app, so the iPhone and iPad app opens app-signin.html in Safari's own sheet.
+                if (window.orreryApp?.signIn) {
+                    try {
+                        const got = await window.orreryApp.signIn();
+                        if (!got) return;
+                        await signInWithCredential(auth, GoogleAuthProvider.credential(got.id))
+                            .catch(e => { if (!got.access) throw e; return signInWithCredential(auth, GoogleAuthProvider.credential(null, got.access)); });
+                        window.OrreryBridge?.showToast('Signed in with Google!');
+                    } catch (err) {
+                        console.warn('App sign-in:', err);
+                        window.OrreryBridge?.showToast("Couldn't sign in. Check your internet and try again");
+                    }
                     return;
                 }
                 try {

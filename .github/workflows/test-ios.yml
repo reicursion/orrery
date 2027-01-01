@@ -1,0 +1,42 @@
+# Builds the iPhone and iPad app on a GitHub Mac, without signing it, and opens it on a practice iPhone and iPad. Free, because this repository is public.
+name: Test the iPhone and iPad app
+on:
+  pull_request:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/test-ios.yml']
+permissions:
+  contents: read
+concurrency:
+  group: test-ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build it
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project ios/Orrery.xcodeproj -scheme Orrery -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM=TEST build > /tmp/build.log 2>&1 || { grep -E 'error:|BUILD' /tmp/build.log; exit 1; }
+          grep -E 'warning:|BUILD' /tmp/build.log || true
+      - name: Open it on a practice iPhone and iPad
+        run: |
+          mkdir /tmp/shots; swiftc ios/tests/words.swift -o /tmp/words
+          for KIND in iPhone iPad; do
+            ID="$(xcrun simctl list devices available -j | python3 -c 'import json,sys;print([d["udid"] for l in json.load(sys.stdin)["devices"].values() for d in l if d["name"].startswith(sys.argv[1])][-1])' "$KIND")"
+            xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" | tail -1
+            xcrun simctl install "$ID" /tmp/build/Build/Products/Release-iphonesimulator/Orrery.app
+            xcrun simctl launch "$ID" app.hello-orrery.TEST
+            sleep 40
+            xcrun simctl io "$ID" screenshot "/tmp/shots/$KIND.png"; echo "$KIND shows:"; /tmp/words "/tmp/shots/$KIND.png"
+            xcrun simctl spawn "$ID" launchctl list | grep -q hello-orrery || { echo "Orrery closed by itself on the $KIND"; exit 1; }
+            xcrun simctl shutdown "$ID"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: /tmp/shots
+          if-no-files-found: ignore

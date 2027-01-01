@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <title>Sign in to Orrery</title>
+    <style>
+        :root { color-scheme: light dark; --bg: #fffdfc; --ink: #453b40; --dim: #7c7076 }
+        @media (prefers-color-scheme: dark) { :root { --bg: #1f1820; --ink: #eee3ec; --dim: #a896a6 } }
+        body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; box-sizing: border-box; text-align: center; background: var(--bg); color: var(--ink); font: 15px/1.5 'JetBrains Mono', ui-monospace, Menlo, monospace }
+        h1 { font-size: 20px; margin: 0 } p { margin: 0; color: var(--dim); max-width: 34ch }
+        button { font: inherit; font-weight: 600; min-height: 46px; padding: 0 20px; border: 0; border-radius: 6px; background: #e6b3c0; color: #1f1d1a }
+        [hidden] { display: none }
+    </style>
+</head>
+<body>
+    <!-- Only for the iPhone and iPad app, which opens this in Safari's sign-in sheet. It asks Google who you are and hands the answer back to the app. -->
+    <h1>Orrery</h1>
+    <p id="say" role="status">Opening Google...</p>
+    <button id="again" type="button" hidden>Try again</button>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { initializeAuth, inMemoryPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        const HOME = 'hello-orrery.firebaseapp.com', ASKED = 'orrery-app-signin';
+        const say = document.getElementById('say'), again = document.getElementById('again');
+        const stop = text => { say.textContent = text; again.hidden = false; };
+        const state = new URLSearchParams(location.search).get('state') || '';
+
+        async function start() {
+            if (!/^[A-Za-z0-9-]{20,64}$/.test(state)) { say.textContent = 'This page is for the Orrery app. Open the app and press Sign in with Google there.'; return; }
+            // Safari only lets the redirect finish when this page and Firebase's own sign-in pages share an address.
+            if (location.hostname === 'hello-orrery.web.app') return location.replace(`https://${HOME}${location.pathname}${location.search}`);
+            // Nobody stays signed in on this page. Only the app does.
+            const auth = initializeAuth(initializeApp({ apiKey: "AIzaSyBLA_oQ-8Pw2-PtVd3r-2V__Jej-ZI6QnE", authDomain: HOME, projectId: "hello-orrery", appId: "1:909060078656:web:bba504584ebcfda3acb3a5" }), { persistence: inMemoryPersistence, popupRedirectResolver: browserPopupRedirectResolver });
+            const ask = () => {
+                again.hidden = true;
+                say.textContent = 'Opening Google...';
+                sessionStorage.setItem(ASKED, state);
+                const google = new GoogleAuthProvider();
+                google.setCustomParameters({ prompt: 'select_account' });
+                return signInWithRedirect(auth, google).catch(failed);
+            };
+            const failed = e => { console.warn(e); stop(`Google sign-in didn't finish${e?.code ? ` (${e.code})` : ''}.`); };
+            again.onclick = ask;
+            try {
+                const back = await getRedirectResult(auth);
+                if (!back) return sessionStorage.getItem(ASKED) === state ? stop("Google sign-in didn't finish.") : ask();
+                const got = GoogleAuthProvider.credentialFromResult(back);
+                say.textContent = 'Signed in. Going back to Orrery...';
+                location.replace('hello-orrery://signin?' + new URLSearchParams({ state, id: got.idToken || '', access: got.accessToken || '' }));
+            } catch (e) { failed(e); }
+        }
+        start();
+    </script>
+</body>
+</html>
