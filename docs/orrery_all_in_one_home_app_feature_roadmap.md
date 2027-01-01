@@ -14,7 +14,8 @@ Turning **Orrery** into a complete home hub brings together your spatial 3D room
 * **Closet & Digital Wardrobe:**
   * ✅ Photo upload with **automatic background removal**, edge-trim slider, free in-browser **AI Cutout**, and compressed transparent cutouts (~15–35 KB) for $0 storage.
   * ✅ Clean / Laundry toggle, visual Outfit Builder collage, and Saved Lookbook.
-  * ⬜ *Optional upgrades:* Packing List Generator, Last-Worn / Declutter Radar, and drag-to-arrange outfit canvas.
+  * ✅ **Packing lists:** Trips filled from your clothes, outfits, beauty and medicine, with a note on anything still in the laundry.
+  * ⬜ *Optional upgrades:* Last-Worn / Declutter Radar, and drag-to-arrange outfit canvas.
 * **Kitchen & Pantry Inventory:**
   * ✅ Zone grouping (**Pantry**, **Fridge**, **Freezer**, **Condiments**), **Full / Low / Out** stock pills, expiry dates, and one-tap **+ Restock**.
   * ⬜ *Optional upgrades:* "Use It Up" priority filter and quantity/unit notes.
@@ -28,8 +29,8 @@ Turning **Orrery** into a complete home hub brings together your spatial 3D room
 * **Offline & Manual Backup:** Instant `localStorage` cache plus one-click `.json` Export / Import inside the Cloud Sync modal.
 
 ### ⬜ Phase 4 — Extra Home Modules
-* **Medicine & First-Aid Cabinet:** Track painkillers, vitamins, ointments, and expiry dates.
+* ✅ **Medicine & First-Aid Cabinet:** Track painkillers, vitamins, ointments, and expiry dates.
 * **Household & Cleaning Supplies:** Detergent, dish soap, batteries, tissues, and lightbulbs with *Full / Low / Out* pills.
 * **Multi-Room Switcher:** Expand **Spaces** beyond your bedroom to include Kitchen, Bathroom, or Living Area.
 * **Tech, Cables & Warranties:** Log where spare chargers/adapters live and track warranty expiry dates.
-* **Home Maintenance Rhythm:** Gentle recurring reminders (changing bedsheets, cleaning AC filters, washing makeup brushes).
+* ✅ **Home Maintenance Rhythm:** Gentle recurring reminders (changing bedsheets, cleaning AC filters, washing makeup brushes).

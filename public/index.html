@@ -145,7 +145,7 @@
         .late { color: var(--bad) } .soon { color: var(--aster-warn-ink) }
         .tick { width: 44px; margin-left: -10px; display: grid; place-items: center; flex: none }
         .tick i { width: 22px; height: 22px; border: 1.7px solid var(--dim); border-radius: 6px; display: grid; place-items: center; color: transparent }
-        .tick[aria-checked=true] i { background: var(--btn); border-color: var(--btn); color: var(--on) }
+        .tick[aria-checked=true] i, [aria-checked=true] > .tick i { background: var(--btn); border-color: var(--btn); color: var(--on) }
         .done .item > span { color: var(--dim); text-decoration: line-through }
         .add { display: flex; gap: 8px }
         .add > button { flex: none }
@@ -174,7 +174,7 @@
         .catchsay { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 12px; font-size: 14px; text-align: left; border-radius: 0 }
         .catchsay span { flex: 1; overflow-wrap: anywhere }
         .catchsay + .catchsay { border-top: 1px solid var(--rule) }
-        .catchpick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 10px; border-bottom: 1px solid var(--rule) }
+        .catchpick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 10px; border-bottom: 1px solid var(--rule) }
         .catchpick button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 56px; padding: 4px; background: var(--soft); font-size: 12px }
         .catchpick [aria-pressed=true] { background: var(--pick); box-shadow: inset 0 0 0 1.5px var(--ring) }
         nav { display: flex; gap: 2px }
@@ -351,6 +351,15 @@
         <symbol id="i-hanger" viewBox="0 0 24 24"><path d="M12 8.500V7.600a2.200 2.200 0 1 0-2.200-2.200M12 8.500L3.200 15.300A1.500 1.500 0 0 0 4.100 18h15.800a1.500 1.500 0 0 0 .9-2.700z"/></symbol>
         <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></symbol>
         <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3v4l4 5 4-5V3M8 21v-4l4-5 4 5v4"/></symbol>
+        <symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7zM8.5 8.5l7 7"/></symbol>
+        <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C4 10 10 4 20 4c0 10-5 16-15 15zM5 19l8-8"/></symbol>
+        <symbol id="i-habit" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v4h-4M8.500 12l2.500 2.500 5-5"/></symbol>
+        <symbol id="i-week" viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 15.5h8"/></symbol>
+        <symbol id="i-idea" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.100 1 1.600h5c0-.5.4-1.100 1-1.600A6 6 0 0 0 12 3z"/></symbol>
+        <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM9 8V7a3 3 0 0 1 6 0v1"/></symbol>
+        <symbol id="i-plane" viewBox="0 0 24 24"><path d="M12 2.500c1 0 1.500 1 1.500 2.500v4l7 4.500v2l-7-2v4.500l2 1.500v1.500L12 20l-3.500 1v-1.500l2-1.500v-4.500l-7 2v-2l7-4.500V5c0-1.500.5-2.500 1.500-2.500z"/></symbol>
+        <symbol id="i-aid" viewBox="0 0 24 24"><path d="M4 7h16v13H4zM9 7V4h6v3M12 10.500v6M9 13.500h6"/></symbol>
+        <symbol id="i-tube" viewBox="0 0 24 24"><path d="M8 21h8v-3H8zM8.500 18L7 4h10l-1.500 14M7 7h10"/></symbol>
         <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></symbol>
         <symbol id="i-keys" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 10v.01M11 10v.01M15 10v.01M8 14h8"/></symbol>
         <symbol id="i-lips" viewBox="0 0 24 24"><path d="M8.500 12h7v9h-7zM10 12V6.500L14 4v8"/></symbol>
@@ -416,6 +425,14 @@
                             <div class="between"><div class="name hue h-blue"><svg width="20" height="20" aria-hidden="true"><use href="#i-todo"/></svg>Restock</div><button type="button" class="line" onclick="openEdit('restock')" title="Add to Restock" aria-label="Add to Restock"><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
                             <div id="home-restock-list"></div>
                         </div>
+                        <div class="block" id="home-upkeep-block">
+                            <div class="name hue h-orange"><svg width="20" height="20" aria-hidden="true"><use href="#i-habit"/></svg>Upkeep</div>
+                            <div id="home-upkeep"></div>
+                        </div>
+                        <div class="block" id="home-trip-block">
+                            <div class="name hue h-teal"><svg width="20" height="20" aria-hidden="true"><use href="#i-plane"/></svg>Packing</div>
+                            <div id="home-trip"></div>
+                        </div>
                     </div>
                     <div class="col">
                         <div class="block">
@@ -434,6 +451,10 @@
                         <div class="block">
                             <div class="name hue h-purple"><svg width="20" height="20" aria-hidden="true"><use href="#i-star"/></svg>Beauty</div>
                             <div id="home-beauty-pulse"></div>
+                        </div>
+                        <div class="block">
+                            <div class="name hue h-blue"><svg width="20" height="20" aria-hidden="true"><use href="#i-pill"/></svg>Medicine</div>
+                            <div id="home-medicine"></div>
                         </div>
                     </div>
                 </div>
@@ -520,13 +541,14 @@
 
             <!-- WARDROBE -->
             <section id="module-wardrobe" class="hidden">
-                <div class="title"><div class="between"><h1>Wardrobe</h1><button type="button" class="line" onclick="openPiece()"><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"/></svg>Piece</button></div></div>
-                <div class="views"><div id="wardrobe-views" class="pick top tall" style="--n:3"></div></div>
+                <div class="title"><div class="between"><h1>Wardrobe</h1><button type="button" class="line" id="wardrobe-add"></button></div></div>
+                <div class="views"><div id="wardrobe-views" class="pick top tall" style="--n:4"></div></div>
                 <div class="sub"><p id="wardrobe-stats"></p></div>
                 <div class="cols one">
                     <div id="wardrobe-cat-filters" class="chips filters"></div>
                     <div id="wardrobe-grid" class="closet"></div>
                     <div id="wardrobe-lookbook-grid" class="stack"></div>
+                    <div id="packing"></div>
                 </div>
                 <div id="wardrobe-outfit-bar" class="picked hidden"></div>
             </section>
@@ -547,21 +569,36 @@
                 <div id="beauty-list" class="cols"></div>
             </section>
 
+            <!-- MEDICINE -->
+            <section id="module-medicine" class="hidden">
+                <div class="title"><div class="between"><h1>Medicine</h1><button type="button" class="line" onclick="openEdit('medicine')"><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"/></svg>Medicine</button></div></div>
+                <div class="views"><div id="medicine-views" class="pick top tall five" style="--n:5"></div></div>
+                <div class="sub"><p id="medicine-stats"></p></div>
+                <div id="medicine-list" class="cols"></div>
+            </section>
+
             <!-- RESTOCK -->
             <section id="module-restock" class="hidden">
                 <div class="title"><div class="between"><h1>Restock</h1><button type="button" class="line" id="restock-clear" onclick="clearCompletedRestock()"><svg width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg>Clear bought</button></div></div>
-                <div class="views"><div id="restock-views" class="pick top tall five" style="--n:5"></div></div>
+                <div class="views"><div id="restock-views" class="pick top tall five" style="--n:6"></div></div>
                 <div class="sub"><p id="restock-stats"></p></div>
                 <div class="cols one">
                     <form onsubmit="addRestockItem(event)" class="add">
                         <input id="r-name" type="text" required autocomplete="off" aria-label="What to buy" placeholder="Oat milk">
                         <select id="r-cat" aria-label="Kind">
-                            <option>Grocery</option><option>Beauty</option><option>Wardrobe</option><option>Home</option>
+                            <option>Grocery</option><option>Beauty</option><option>Wardrobe</option><option>Health</option><option>Home</option>
                         </select>
                         <button class="line" title="Add" aria-label="Add"><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"/></svg></button>
                     </form>
                     <div id="restock-list"></div>
                 </div>
+            </section>
+
+            <!-- UPKEEP -->
+            <section id="module-upkeep" class="hidden">
+                <div class="title"><div class="between"><h1>Upkeep</h1><button type="button" class="line" onclick="openEdit('upkeep')"><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"/></svg>Task</button></div></div>
+                <div class="sub" style="padding-top:8px"><p id="upkeep-stats"></p></div>
+                <div id="upkeep-list" class="cols one"></div>
             </section>
 
             <!-- SETTINGS -->
@@ -602,7 +639,7 @@
                         <div class="block wide">
                             <div class="name hue h-purple"><svg width="20" height="20" aria-hidden="true"><use href="#i-keys"/></svg>Keys</div>
                             <div class="keys">
-                                <kbd>1 to 7</kbd><span>Go to a tab</span>
+                                <kbd>1 to 9</kbd><span>Go to a tab</span>
                                 <kbd>/</kbd><span>Catch it</span>
                                 <kbd>Ctrl K</kbd><span>Search everything</span>
                                 <kbd>Ctrl S</kbd><span>Save everything now</span>
@@ -642,6 +679,8 @@
     <dialog id="urgent" class="pop" aria-label="Urgent"><header><div class="between"><h2>Urgent</h2><button type="button" class="help" onclick="closeDialogs()" title="Close" aria-label="Close"><svg width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button></div></header><div id="urgent-list" class="stack"></div></dialog>
 
     <dialog id="search" class="pop" aria-label="Search everything"><header><div class="between"><input id="search-all" type="search" autocomplete="off" aria-label="Search everything" placeholder="Search, sunscreen" oninput="renderSearch()"><button type="button" class="help" onclick="closeDialogs()" title="Close" aria-label="Close"><svg width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button></div></header><div id="search-list" class="stack" aria-live="polite"></div></dialog>
+
+    <dialog id="picker" class="pop" aria-label="Pick what to pack"><header><div class="between"><h2>From my things</h2><button type="button" class="line" onclick="closeDialogs()">Done</button></div></header><div id="picker-list" class="stack"></div></dialog>
 
     <dialog id="edit" aria-labelledby="edit-title"><form id="edit-form" class="stack" onsubmit="saveEdit(event)"></form></dialog>
 
@@ -701,7 +740,7 @@
         // A color from saved data, or nothing if it isn't one.
         const hexOr = (v, other = '#e6b3c0') => /^#[0-9a-f]{3,8}$/i.test(v || '') ? v : other;
         // Long names that need a short one in a phone's tabs.
-        const SHORT = { Condiments: 'Sauces', 'Hair & Body': 'Hair', Fragrance: 'Scent' };
+        const SHORT = { Wardrobe: 'Clothes', Medicine: 'Meds', Ointment: 'Skin', 'First aid': 'Aid', Condiments: 'Sauces', 'Hair & Body': 'Hair', Fragrance: 'Scent' };
         const nameTag = t => SHORT[t] ? `<span class="wide">${escapeHtml(t)}</span><span class="slim">${SHORT[t]}</span>` : `<span>${escapeHtml(t)}</span>`;
         const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
         const $ = id => document.getElementById(id);
@@ -738,21 +777,29 @@
         let toastTimer = null;
         let toastUndo = null;
         // A line at the bottom. Pass undo to offer it.
+        const toastEl = $('toast');
+
+        // An open dialog blocks everything outside it, so the message moves inside to keep Undo usable.
+        function placeToast() {
+            const on = toastEl.matches(':popover-open');
+            if (on) toastEl.hidePopover();
+            ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(toastEl);
+            return on;
+        }
+        document.addEventListener('close', () => { if (toastEl.parentNode !== document.body && placeToast()) toastEl.showPopover(); }, true);
+
         function showToast(msg, undo = null) {
-            const el = $('toast');
-            if (!el) return;
+            const el = toastEl;
             toastUndo = undo;
             el.innerHTML = `<span>${escapeHtml(msg)}</span>${undo ? '<button type="button" onclick="runUndo()">Undo</button>' : ''}`;
-            // Shown again each time, so it sits above any open dialog.
-            if (el.matches(':popover-open')) el.hidePopover();
+            placeToast();
             el.showPopover();
             clearTimeout(toastTimer);
             toastTimer = setTimeout(hideToast, undo ? 6000 : 2600);
         }
 
         function hideToast() {
-            const el = $('toast');
-            if (el?.matches(':popover-open')) el.hidePopover();
+            if (toastEl.matches(':popover-open')) toastEl.hidePopover();
             toastUndo = null;
         }
 
@@ -930,6 +977,9 @@
                 { id: 'p3', name: 'Soy Sauce', zone: 'Condiments', stock: 'Full', expiry: getDateOffsetMonths(10) }
             ],
             beauty: [],
+            medicine: [],
+            trips: [],
+            upkeep: [],
             restock: [
                 { id: 'r1', name: 'Oat Milk', category: 'Grocery', done: false }
             ]
@@ -1866,15 +1916,17 @@
 
         function renderUrgent() {
             const all = getAllExpiringEntries().map(e => ({ ...e, info: getExpiryInfo(e.expiry) })).filter(e => e.info);
-            const low = hubData.pantry.filter(p => p.stock !== 'Full');
+            const low = ['pantry', 'medicine'].flatMap(kind => hubData[kind].filter(p => p.stock !== 'Full').map(p => ({ ...p, kind, at: p.zone || p.category })));
+            const chores = upkeepDue();
             const later = all.filter(e => e.info.days > 30);
             const group = (title, icon, hue, list, more = '') => list.length || more ? `<div class="group"><h3 class="hue h-${hue}">${ic(icon)}${title}<small>${list.length}</small></h3>${list.map(e => `<button type="button" class="item" onclick="leaveTo(() => { ${e.action} })"><span>${escapeHtml(e.name)}<small>${escapeHtml(e.where)}</small></span><small class="${e.info.cls}">${e.info.label}</small></button>`).join('')}${more}</div>` : '';
             $('urgent-list').innerHTML = (
                 group('Expired', 'flag', 'red', all.filter(e => e.info.days < 0)) +
                 group('Next 30 days', 'hourglass', 'orange', all.filter(e => e.info.days >= 0 && e.info.days <= 30)) +
-                (low.length ? `<div class="group"><h3 class="hue h-green">${ic('food')}Running out<small>${low.length}</small></h3>${low.map(p => `<div class="row"><button type="button" class="item" onclick="leaveTo(() => openEdit('pantry', ${arg(p.id)}))"><span>${escapeHtml(p.name)}<small>${escapeHtml(p.zone)}, ${p.stock === 'Out' ? 'out' : 'low'}</small></span></button><button type="button" class="soft" onclick="restockFrom('pantry', ${arg(p.id)})">${ic('buy', 17)}Restock</button></div>`).join('')}</div>` : '') +
+                (chores.length ? `<div class="group"><h3 class="hue h-orange">${ic('habit')}Home upkeep<small>${chores.length}</small></h3>${chores.map(upkeepRow).join('')}</div>` : '') +
+                (low.length ? `<div class="group"><h3 class="hue h-green">${ic('buy')}Running out<small>${low.length}</small></h3>${low.map(p => `<div class="row"><button type="button" class="item" onclick="leaveTo(() => openEdit('${p.kind}', ${arg(p.id)}))"><span>${escapeHtml(p.name)}<small>${escapeHtml(p.at)}, ${p.stock === 'Out' ? 'out' : 'low'}</small></span></button><button type="button" class="soft" onclick="restockFrom('${p.kind}', ${arg(p.id)})">${ic('buy', 17)}Restock</button></div>`).join('')}</div>` : '') +
                 (urgentAll ? group('Later', 'month', 'blue', later) : later.length ? `<button type="button" class="link" onclick="urgentAll = true; renderUrgent()">Show ${later.length} later</button>` : '')
-            ) || '<p>Nothing is urgent. Dates you add to food, beauty and things in your room show up here.</p>';
+            ) || '<p>Nothing is urgent. Expiry dates, things running out and upkeep that is due show up here.</p>';
         }
 
         // --- SEARCH EVERYTHING ---
@@ -1889,6 +1941,9 @@
                 ['Wardrobe', 'hanger', 'red', hubData.wardrobe.map(w => ({ n: w.name, sub: [w.category, w.location, w.vibe].filter(Boolean).join(', '), go: `openPiece(${arg(w.id)})` }))],
                 ['Pantry', 'food', 'green', hubData.pantry.map(p => ({ n: p.name, sub: [p.zone, p.stock].join(', '), go: `openEdit('pantry', ${arg(p.id)})` }))],
                 ['Beauty', 'star', 'purple', hubData.beauty.map(b => ({ n: b.name, sub: [b.category, b.notes].filter(Boolean).join(', '), go: `openEdit('beauty', ${arg(b.id)})` }))],
+                ['Medicine', 'pill', 'blue', hubData.medicine.map(m => ({ n: m.name, sub: [m.category, m.stock, m.notes].filter(Boolean).join(', '), go: `openEdit('medicine', ${arg(m.id)})` }))],
+                ['Upkeep', 'habit', 'orange', hubData.upkeep.map(u => ({ n: u.name, sub: everySay(u), go: `openEdit('upkeep', ${arg(u.id)})` }))],
+                ['Packing', 'plane', 'teal', hubData.trips.flatMap(t => [{ n: t.name, sub: packedOf(t), go: `openTrip(${arg(t.id)})` }, ...t.items.map(i => ({ n: i.name, sub: `For ${t.name}`, go: `openTrip(${arg(t.id)})` }))])],
                 ['Restock', 'buy', 'teal', hubData.restock.map(r => ({ n: r.name, sub: r.category + (r.done ? ', bought' : ''), go: `openEdit('restock', ${arg(r.id)})` }))]
             ];
             return groups.map(([t, i, h, list]) => ({ t, i, h, hits: list.filter(x => { const s = foldWord(x.n + ' ' + x.sub); return words.every(w => s.includes(w)); }) })).filter(g => g.hits.length);
@@ -1906,7 +1961,7 @@
         function renderSearch() {
             const q = $('search-all').value, groups = findAll(q);
             $('search-list').innerHTML = groups.map(g => `<div class="group"><h3 class="hue h-${g.h}">${ic(g.i)}${g.t}<small>${g.hits.length}</small></h3>${g.hits.slice(0, 50).map(x => `<button type="button" class="item" onclick="leaveTo(() => { ${x.go} })"><span>${escapeHtml(x.n)}<small>${escapeHtml(x.sub)}</small></span></button>`).join('')}</div>`).join('')
-                || `<p>${q.trim() ? 'Nothing matches that.' : 'Finds things in your room, wardrobe, pantry, beauty and restock list.'}</p>`;
+                || `<p>${q.trim() ? 'Nothing matches that.' : 'Finds anything you keep in Orrery.'}</p>`;
         }
 
         function jumpToSlotFromInventory(parentKey, slotId) {
@@ -1967,6 +2022,9 @@
                     });
                 }
             });
+            hubData.medicine.forEach(m => {
+                if (m.expiry) list.push({ name: m.name, expiry: m.expiry, where: m.category === 'Medicine' ? 'Medicine' : `Medicine · ${m.category}`, action: `openEdit('medicine', ${arg(m.id)})` });
+            });
             return list.sort((a, b) => a.expiry.localeCompare(b.expiry));
         }
 
@@ -1980,7 +2038,7 @@
 
         const ZONES = [['Pantry', 'box', 'orange'], ['Fridge', 'fridge', 'blue'], ['Freezer', 'snow', 'steel'], ['Condiments', 'bottle', 'red']];
         const BEAUTY = [['Makeup', 'lips', 'pink'], ['Skincare', 'drop', 'blue'], ['Fragrance', 'spray', 'purple'], ['Hair & Body', 'bath', 'teal']];
-        const BUY = [['Grocery', 'food', 'orange'], ['Beauty', 'star', 'purple'], ['Wardrobe', 'hanger', 'red'], ['Home', 'house', 'blue']];
+        const BUY = [['Grocery', 'food', 'orange'], ['Beauty', 'star', 'purple'], ['Wardrobe', 'hanger', 'red'], ['Health', 'pill', 'blue'], ['Home', 'house', 'orange']];
 
         function renderHomeModule() {
             updateOrbitClock();
@@ -2010,14 +2068,25 @@
                 tile('blue', "wardrobeView = 'laundry'; switchModule('wardrobe')", 'wash', laundry, 'Laundry') +
                 tile('pink', "wardrobeView = 'outfits'; switchModule('wardrobe')", 'heart', hubData.outfits.length, 'Outfits');
 
+            // Upkeep that is due, and the next trip. Each hides when there is none.
+            const chores = upkeepDue(), next = tripsSorted().find(t => tripRank(t) === 0);
+            $('home-upkeep-block').classList.toggle('hidden', !chores.length);
+            $('home-upkeep').innerHTML = chores.slice(0, 5).map(upkeepRow).join('') + (chores.length > 5 ? `<button type="button" class="link" onclick="switchModule('upkeep')">Show all ${chores.length}</button>` : '');
+            $('home-trip-block').classList.toggle('hidden', !next);
+            $('home-trip').innerHTML = next ? tripRow(next) : '';
+
+            const meds = hubData.medicine, medsLow = meds.filter(m => m.stock !== 'Full').length;
+            $('home-medicine').innerHTML = `<button type="button" class="item" onclick="switchModule('medicine')"><span>${plural(meds.length, 'thing')}<small>${medsLow ? `<span class="soon">${medsLow} running out</span>` : meds.length ? 'Nothing is running out' : 'Painkillers, vitamins, first aid'}</small></span>${ic('right')}</button>`;
+
             const beauty = getSyncedBeautyItems(), soon = beauty.filter(b => { const i = getExpiryInfo(b.expiry); return i && i.days <= 60; }).length;
             $('home-beauty-pulse').innerHTML = `<button type="button" class="item" onclick="switchModule('beauty')"><span>${plural(beauty.length, 'product')}<small>${soon ? `<span class="soon">${soon} to use up or toss</span>` : beauty.length ? 'Nothing expires soon' : 'Add one, or put it in your room'}</small></span>${ic('right')}</button>`;
         }
 
         // --- GLOBAL COMMAND BAR ---
         // Catch it: one line, and where it goes. Tap the line above the bar to send it somewhere else.
-        const PLACES = [['restock', 'Restock', 'buy', 'teal'], ['pantry', 'Pantry', 'food', 'green'], ['beauty', 'Beauty', 'star', 'purple'], ['wardrobe', 'Wardrobe', 'hanger', 'red']];
+        const PLACES = [['restock', 'Restock', 'buy', 'teal'], ['pantry', 'Pantry', 'food', 'green'], ['beauty', 'Beauty', 'star', 'purple'], ['medicine', 'Medicine', 'pill', 'blue'], ['wardrobe', 'Wardrobe', 'hanger', 'red']];
         const WORDS = {
+            Health: /\b(medicines?|meds|paracetamol|acetaminophen|ibuprofen|aspirin|antihistamines?|cetirizine|loperamide|antacids?|vitamins?(?!.*(serum|cream|lotion|toner))|supplements?|bandages?|band-?aids?|plasters?|gauze|antiseptic|betadine|ointment|cough syrup|lozenges|thermometer|surgical masks?)\b/,
             Beauty: /\b(tint|lipstick|lip|gloss|balm|blush|mascara|foundation|concealer|cushion|powder|eyeliner|sunscreen|spf ?\d*|serum|toner|moisturi[sz]er|cleanser|cream|lotion|shampoo|conditioner|perfume|cologne|cotton pads?|makeup|sheet masks?)\b/,
             Wardrobe: /\b(shirt|tee|blouse|top|jeans|pants|trousers|shorts|skirt|dress|jacket|cardigan|hoodie|coat|sweater|shoes|sneakers|sandals|heels|socks|bag|belt|bra|underwear|hangers?)\b/,
             Grocery: /\b(milk|rice|eggs?|bread|butter|cheese|chicken|pork|beef|fish|tuna|noodles|pasta|sauce|oil|salt|sugar|pepper|garlic|onions?|vinegar|ketchup|mayo|coffee|tea|juice|water|fruit|apples?|bananas?|vegetables?|snacks?|chips|cereal|oats?|yogurt|ice cream|flour|canned|soup|chocolate)\b/
@@ -2028,9 +2097,10 @@
         function guessKind(name) {
             const n = name.trim().toLowerCase(), has = l => l.some(x => (x.name || '').toLowerCase() === n);
             if (has(hubData.pantry)) return 'Grocery';
+            if (has(hubData.medicine)) return 'Health';
             if (has(getSyncedBeautyItems())) return 'Beauty';
             if (has(hubData.wardrobe)) return 'Wardrobe';
-            return ['Grocery', 'Beauty', 'Wardrobe'].find(k => WORDS[k].test(n)) || 'Home';
+            return ['Health', 'Grocery', 'Beauty', 'Wardrobe'].find(k => WORDS[k].test(n)) || 'Home';
         }
 
         function renderCatch() {
@@ -2039,7 +2109,7 @@
             if (!v) { catchTo = 'restock'; catchPick = false; box.innerHTML = ''; return; }
             const [k, name, icon, hue] = PLACES.find(p => p[0] === catchTo), hits = findAll(v).reduce((n, g) => n + g.hits.length, 0);
             box.innerHTML = (catchPick ? `<div class="catchpick" role="group" aria-label="Where it goes">${PLACES.map(([p, t, i, h]) => `<button type="button" class="hue h-${h}" aria-pressed="${p === k}" onclick="sendCatchTo('${p}')">${ic(i, 17)}<span>${t}</span></button>`).join('')}</div>` : '') +
-                `<button type="button" class="catchsay hue h-${hue}" aria-expanded="${catchPick}" title="Change where it goes" onclick="catchPick = !catchPick; renderCatch()">${ic(icon, 17)}<span>${name}${k === 'restock' ? ', ' + guessKind(v) : k === 'pantry' ? ', full' : k === 'wardrobe' ? ': opens so you can add a photo' : ''}</span>${ic(catchPick ? 'vdown' : 'vup', 16)}</button>` +
+                `<button type="button" class="catchsay hue h-${hue}" aria-expanded="${catchPick}" title="Change where it goes" onclick="catchPick = !catchPick; renderCatch()">${ic(icon, 17)}<span>${name}${k === 'restock' ? ', ' + guessKind(v) : k === 'pantry' || k === 'medicine' ? ', full' : k === 'wardrobe' ? ': opens so you can add a photo' : ''}</span>${ic(catchPick ? 'vdown' : 'vup', 16)}</button>` +
                 (hits ? `<button type="button" class="catchsay hue h-pink" onclick="openSearch($('orbit-command-input').value)">${ic('search', 17)}<span>You have ${hits} like this</span>${ic('right', 16)}</button>` : '');
         }
 
@@ -2060,6 +2130,7 @@
             if (to === 'restock') pushToRestock(name, kind);
             else if (to === 'wardrobe') openPiece(null, name);
             else if (to === 'pantry') addCaught('pantry', { name, zone: 'Pantry', stock: 'Full', expiry: '' }, 'Pantry');
+            else if (to === 'medicine') addCaught('medicine', { name, category: 'Medicine', stock: 'Full', notes: '', expiry: '' }, 'Medicine');
             else addCaught('beauty', { name, category: 'Makeup', notes: '', expiry: '' }, 'Beauty');
             renderActive();
         }
@@ -2074,6 +2145,9 @@
 
         const newId = p => `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
+        // Every trip has a list, even in a backup that lost one.
+        const withItems = l => Array.isArray(l) ? l.map(t => ({ ...t, items: Array.isArray(t.items) ? t.items : [] })) : [];
+
         function loadHubData() {
             try {
                 const raw = localStorage.getItem(ORRERY_HUB_KEY);
@@ -2085,6 +2159,9 @@
                             outfits: Array.isArray(parsed.outfits) ? parsed.outfits : [],
                             pantry: Array.isArray(parsed.pantry) ? parsed.pantry : hubData.pantry,
                             beauty: Array.isArray(parsed.beauty) ? parsed.beauty : [],
+                            medicine: Array.isArray(parsed.medicine) ? parsed.medicine : [],
+                            trips: withItems(parsed.trips),
+                            upkeep: Array.isArray(parsed.upkeep) ? parsed.upkeep : [],
                             restock: Array.isArray(parsed.restock) ? parsed.restock : hubData.restock
                         };
                     }
@@ -2132,11 +2209,11 @@
 
         function syncHubBadges() {
             const show = (id, n) => { const el = $(id); if (el) { el.textContent = n; el.classList.toggle('hidden', !n); } };
-            show('bell-count', getAllExpiringEntries().filter(e => { const i = getExpiryInfo(e.expiry); return i && i.days <= 30; }).length);
+            show('bell-count', getAllExpiringEntries().filter(e => { const i = getExpiryInfo(e.expiry); return i && i.days <= 30; }).length + upkeepDue().length);
         }
 
-        const TABS = [['home', 'Home', 'sun', 'orange'], ['spaces', 'Spaces', 'house', 'blue'], ['wardrobe', 'Wardrobe', 'hanger', 'red'], ['pantry', 'Pantry', 'food', 'green'], ['beauty', 'Beauty', 'star', 'purple'], ['restock', 'Restock', 'buy', 'teal'], ['settings', 'Settings', 'sliders', 'pink']];
-        const RENDER = { home: () => renderHomeModule(), wardrobe: () => renderWardrobeModule(), pantry: () => renderPantryModule(), beauty: () => renderBeautyModule(), restock: () => renderRestockModule(), spaces: () => { renderFurnitureList(); syncRoomHead(); if (roomView === 'items') renderRoomItems(); } };
+        const TABS = [['home', 'Home', 'sun', 'orange'], ['spaces', 'Spaces', 'house', 'blue'], ['wardrobe', 'Wardrobe', 'hanger', 'red'], ['pantry', 'Pantry', 'food', 'green'], ['beauty', 'Beauty', 'star', 'purple'], ['medicine', 'Medicine', 'pill', 'blue'], ['restock', 'Restock', 'buy', 'teal'], ['upkeep', 'Upkeep', 'habit', 'orange'], ['settings', 'Settings', 'sliders', 'pink']];
+        const RENDER = { home: () => renderHomeModule(), wardrobe: () => renderWardrobeModule(), pantry: () => renderPantryModule(), beauty: () => renderBeautyModule(), restock: () => renderRestockModule(), medicine: () => renderMedicineModule(), upkeep: () => renderUpkeepModule(), spaces: () => { renderFurnitureList(); syncRoomHead(); if (roomView === 'items') renderRoomItems(); } };
 
         // Draws the tab you are on again, after its data changed.
         function renderActive() {
@@ -2162,29 +2239,215 @@
         // The tabs at the top of a page, like Health in Orbit. Each is [key, label, icon, hue].
         const viewTabs = (list, now, fn) => list.map(([k, t, i, h]) => `<button type="button" class="hue h-${h}" aria-pressed="${k === now}" onclick="${fn}(${arg(k)})">${ic(i)}${nameTag(t)}</button>`).join('');
 
-        // --- ONE EDIT FORM for pantry, beauty and restock ---
+        // ============================================================
+        // MEDICINE CABINET
+        // ============================================================
+        const MEDS = [['Medicine', 'pill', 'blue'], ['Vitamins', 'leaf', 'green'], ['First aid', 'aid', 'red'], ['Ointment', 'tube', 'orange']];
+        let medicineView = 'All';
+        function setMedicineView(v) {
+            medicineView = v;
+            renderMedicineModule();
+        }
+
+        function renderMedicineModule() {
+            const all = hubData.medicine, count = s => all.filter(m => m.stock === s).length;
+            const gone = all.filter(m => getExpiryInfo(m.expiry)?.status === 'expired').length;
+            $('medicine-views').innerHTML = viewTabs([['All', 'All', 'list', 'blue'], ...MEDS.map(([k, i, h]) => [k, k, i, h])], medicineView, 'setMedicineView');
+            $('medicine-stats').textContent = [plural(all.length, 'thing'), count('Low') && `${count('Low')} low`, count('Out') && `${count('Out')} out`, gone && `${gone} expired`].filter(Boolean).join(', ');
+            $('medicine-list').classList.toggle('one', medicineView !== 'All');
+            $('medicine-list').innerHTML = grouped(MEDS, all.filter(m => medicineView === 'All' || m.category === medicineView).sort(byDate), 'category', m => stockRow('medicine', m))
+                || '<p>Nothing here yet. Press Medicine to add painkillers, vitamins, bandages or ointment.</p>';
+        }
+
+        // ============================================================
+        // HOME UPKEEP
+        // ============================================================
+        const UNITS = ['days', 'weeks', 'months'];
+        const CHORES = [['Change the bedsheets', 2, 'weeks'], ['Wash makeup brushes', 1, 'weeks'], ['Wash pillowcases', 1, 'weeks'], ['Clean the AC filter', 1, 'months'], ['Clean the fridge', 1, 'months'], ['Wash the curtains', 3, 'months'], ['Flip the mattress', 6, 'months']];
+        const everySay = u => `Every ${u.every > 1 ? u.every + ' ' + u.unit : u.unit.slice(0, -1)}`;
+
+        // The day it is due again. Something never done is due today.
+        function nextDue(u) {
+            const [y, m, d] = (u.last || '').split('-').map(Number);
+            if (!y || !m || !d) return getDateOffsetMonths(0);
+            const n = Math.max(1, Number(u.every) || 1);
+            // The last day of a short month, not a few days into the next one
+            const at = u.unit === 'months' ? new Date(y, m - 1 + n, Math.min(d, new Date(y, m + n, 0).getDate())) : new Date(y, m - 1, d + n * (u.unit === 'weeks' ? 7 : 1));
+            return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
+        }
+
+        const upkeepList = () => hubData.upkeep.map(u => { const due = nextDue(u); return { ...u, due, info: getExpiryInfo(due) }; }).filter(u => u.info).sort((a, b) => a.due.localeCompare(b.due));
+        const upkeepDue = () => upkeepList().filter(u => u.info.days <= 0);
+
+        function upkeepRow(u) {
+            const d = u.info.days, when = d < 0 ? `${plural(-d, 'day')} late` : d === 0 ? 'Today' : d <= 30 ? `In ${plural(d, 'day')}` : u.info.date;
+            return `<div class="row"><button type="button" class="tick" title="Done today" aria-label="${escapeHtml(u.name)} is done today" onclick="markUpkeepDone(${arg(u.id)})"><i>${ic('check', 16)}</i></button>
+                <button type="button" class="item" onclick="openEdit('upkeep', ${arg(u.id)})"><span>${escapeHtml(u.name)}<small>${everySay(u)}${u.last ? `, last ${getExpiryInfo(u.last)?.date}` : ''}</small></span><small class="${d < 0 ? 'late' : d === 0 ? 'soon' : ''}">${when}</small></button></div>`;
+        }
+
+        function markUpkeepDone(id) {
+            const u = hubData.upkeep.find(x => x.id === id);
+            if (!u) return;
+            const was = u.last, put = v => {
+                const now = hubData.upkeep.find(x => x.id === id);
+                if (!now) return;
+                now.last = v;
+                saveHubData();
+                renderActive();
+                if ($('urgent').open) renderUrgent();
+            };
+            put(getDateOffsetMonths(0));
+            showToast(`Done. Next on ${getExpiryInfo(nextDue(u)).date}`, () => put(was));
+        }
+
+        function addChore(n) {
+            const [name, every, unit] = CHORES[n];
+            addCaught('upkeep', { name, every, unit, last: '' }, 'Upkeep');
+        }
+
+        function renderUpkeepModule() {
+            const all = upkeepList(), due = all.filter(u => u.info.days <= 0), week = all.filter(u => u.info.days > 0 && u.info.days <= 7), later = all.filter(u => u.info.days > 7);
+            $('upkeep-stats').textContent = !all.length ? 'Things to do around the house every so often' : due.length ? `${due.length} to do now` : 'All caught up';
+            const group = (t, i, h, list) => list.length ? `<div class="group"><h3 class="hue h-${h}">${ic(i)}${t}<small>${list.length}</small></h3>${list.map(upkeepRow).join('')}</div>` : '';
+            const ideas = CHORES.map((c, n) => [c, n]).filter(([c]) => !all.some(u => u.name.toLowerCase() === c[0].toLowerCase()));
+            $('upkeep-list').innerHTML = group('Now', 'flag', 'red', due) + group('This week', 'week', 'orange', week) + group('Later', 'month', 'blue', later) +
+                (ideas.length ? `<div class="block"><div class="name hue h-orange">${ic('idea')}Ideas</div><div class="chips">${ideas.map(([c, n]) => `<button type="button" onclick="addChore(${n})">${ic('plus', 14)}${c[0]}<small>${everySay({ every: c[1], unit: c[2] }).toLowerCase()}</small></button>`).join('')}</div></div>` : '');
+        }
+
+        // ============================================================
+        // PACKING, inside Wardrobe
+        // ============================================================
+        const PACK = [['Clothes', 'hanger', 'red'], ['Toiletries', 'star', 'purple'], ['Medicine', 'pill', 'blue'], ['Things', 'bag', 'green']];
+        const BASICS = [['Underwear', 'Clothes'], ['Socks', 'Clothes'], ['Pajamas', 'Clothes'], ['Toothbrush', 'Toiletries'], ['Toothpaste', 'Toiletries'], ['ID', 'Things'], ['Wallet', 'Things'], ['Keys', 'Things'], ['Phone charger', 'Things'], ['Water bottle', 'Things']];
+        let tripOpen = null;
+        const trip = () => hubData.trips.find(t => t.id === tripOpen);
+        const packedOf = t => `${t.items.filter(i => i.done).length} of ${t.items.length} packed`;
+        // Trips ahead, soonest first, then ones with no day, then past ones.
+        const tripRank = t => { const i = getExpiryInfo(t.date); return !i ? 1 : i.days < 0 ? 2 : 0; };
+        const tripsSorted = () => hubData.trips.slice().sort((a, b) => tripRank(a) - tripRank(b) || (tripRank(a) === 2 ? (b.date || '').localeCompare(a.date || '') : (a.date || '').localeCompare(b.date || '')));
+        const tripSay = t => { const i = getExpiryInfo(t.date); return !i ? 'No day yet' : i.days < 0 ? i.date : `${i.date}, ${i.days === 0 ? 'today' : 'in ' + plural(i.days, 'day')}`; };
+
+        function openTrip(id) {
+            tripOpen = id;
+            wardrobeView = 'packing';
+            switchModule('wardrobe');
+            $('main').scrollTop = 0;
+        }
+
+        const tripRow = t => `<button type="button" class="item" onclick="openTrip(${arg(t.id)})"><span>${escapeHtml(t.name)}<small>${tripSay(t)}</small></span><small>${packedOf(t)}</small>${ic('right')}</button>`;
+
+        function renderPacking() {
+            const t = trip();
+            if (!t) {
+                tripOpen = null;
+                return tripsSorted().map(tripRow).join('') || '<p>No trips yet. Press Trip, then fill it from your clothes, outfits, beauty and medicine.</p>';
+            }
+            const row = i => {
+                const dirty = (i.ref || '').startsWith('w:') && hubData.wardrobe.some(w => 'w:' + w.id === i.ref && !w.clean);
+                return `<div class="row ${i.done ? 'done' : ''}"><button type="button" class="tick" role="checkbox" aria-checked="${!!i.done}" aria-label="Packed ${escapeHtml(i.name)}" onclick="togglePacked(${arg(i.id)})"><i>${ic('check', 16)}</i></button>
+                    <button type="button" class="item" onclick="togglePacked(${arg(i.id)})"><span>${escapeHtml(i.name)}</span>${dirty ? '<small class="soon">In the laundry</small>' : ''}</button>
+                    <button type="button" class="help" onclick="unpackItem(${arg(i.id)})" title="Take off the list" aria-label="Take ${escapeHtml(i.name)} off the list">${ic('x', 18)}</button></div>`;
+            };
+            return `<div class="stack" style="gap:20px">
+                <div><button type="button" class="link" onclick="tripOpen = null; renderWardrobeModule()">All trips</button>
+                <div class="between"><div><h2>${escapeHtml(t.name)}</h2><small>${tripSay(t)}</small></div><button type="button" class="help" onclick="openEdit('trips', ${arg(t.id)})" title="Edit" aria-label="Edit ${escapeHtml(t.name)}">${ic('pencil')}</button></div></div>
+                <form class="add" onsubmit="addPackLine(event)"><input id="pack-name" required autocomplete="off" aria-label="Something to pack" placeholder="Umbrella"><button class="line" title="Add" aria-label="Add">${ic('plus')}</button></form>
+                <div class="chips"><button type="button" onclick="openPicker()">${ic('hanger', 17)}From my things</button><button type="button" onclick="addBasics()">${ic('list', 17)}Add the basics</button></div>
+                <div class="stack" style="gap:22px">${grouped(PACK, t.items.slice().sort((a, b) => !!a.done - !!b.done), 'cat', row) || '<p>Nothing to pack yet.</p>'}</div>
+                ${t.items.some(i => i.done) ? '<button type="button" class="link" onclick="repack()">Untick everything</button>' : ''}</div>`;
+        }
+
+        // Changes the open trip, saves it, and offers Undo when there is something to say.
+        function changeTrip(fn, say = '') {
+            const t = trip();
+            if (!t) return;
+            const before = t.items.map(i => ({ ...i })), id = t.id;
+            fn(t);
+            saveHubData();
+            renderActive();
+            if (say) showToast(say, () => { const now = hubData.trips.find(x => x.id === id); if (now) { now.items = before; saveHubData(); renderActive(); } });
+        }
+
+        const packLine = (name, cat, ref = '') => ({ id: newId('k'), name, cat, ref, done: false });
+        const togglePacked = id => changeTrip(t => { const i = t.items.find(x => x.id === id); if (i) i.done = !i.done; });
+        const unpackItem = id => changeTrip(t => { t.items = t.items.filter(x => x.id !== id); }, 'Taken off the list');
+        const repack = () => changeTrip(t => t.items.forEach(i => { i.done = false; }), 'Everything is unticked');
+        const hasLine = (t, name) => t.items.some(i => i.name.toLowerCase() === name.toLowerCase());
+
+        function addPackLine(e) {
+            e.preventDefault();
+            const name = $('pack-name').value.trim();
+            if (!name) return;
+            if (hasLine(trip(), name)) showToast(`${name} is already on the list`);
+            else changeTrip(t => t.items.push(packLine(name, { Wardrobe: 'Clothes', Beauty: 'Toiletries', Health: 'Medicine' }[guessKind(name)] || 'Things')));
+            $('pack-name').value = '';
+            $('pack-name').focus();
+        }
+
+        function addBasics() {
+            const fresh = BASICS.filter(([n]) => !hasLine(trip(), n));
+            if (!fresh.length) { showToast('The basics are already there'); return; }
+            changeTrip(t => fresh.forEach(([n, c]) => t.items.push(packLine(n, c))), `Added ${plural(fresh.length, 'basic')}`);
+        }
+
+        // What you can pack, by where it is kept. Each has a ref, so ticking it again takes it off.
+        const pickGroups = () => [
+            ['Clothes', 'hanger', 'red', hubData.wardrobe.map(w => ({ ref: 'w:' + w.id, n: w.name, sub: w.clean ? w.category : 'In the laundry' }))],
+            ['Toiletries', 'star', 'purple', getSyncedBeautyItems().map(b => ({ ref: 'b:' + b.id, n: b.name, sub: b.category }))],
+            ['Medicine', 'pill', 'blue', hubData.medicine.filter(m => m.stock !== 'Out').map(m => ({ ref: 'm:' + m.id, n: m.name, sub: m.category }))]
+        ];
+        const outfitRefs = o => (o.pieceIds || []).filter(id => hubData.wardrobe.some(w => w.id === id)).map(id => 'w:' + id);
+
+        function openPicker() {
+            renderPicker();
+            openDialog('picker');
+        }
+
+        function renderPicker() {
+            const t = trip();
+            if (!t) return;
+            const on = new Set(t.items.map(i => i.ref).filter(Boolean));
+            const row = (refs, n, sub) => `<div class="row"><button type="button" class="item" role="checkbox" aria-checked="${refs.every(r => on.has(r))}" onclick="togglePick(${arg(refs)})"><span class="tick" aria-hidden="true" style="flex:none;margin:-8px 0 -8px -10px"><i>${refs.every(r => on.has(r)) ? ic('check', 16) : ''}</i></span><span>${escapeHtml(n)}<small>${escapeHtml(sub)}</small></span></button></div>`;
+            const group = (title, i, h, rows) => rows.length ? `<div class="group"><h3 class="hue h-${h}">${ic(i)}${title}<small>${rows.length}</small></h3>${rows.join('')}</div>` : '';
+            $('picker-list').innerHTML = (group('Outfits', 'heart', 'pink', hubData.outfits.filter(o => outfitRefs(o).length).map(o => row(outfitRefs(o), o.name, (o.pieceNames || []).join(', ')))) +
+                pickGroups().map(([title, i, h, list]) => group(title, i, h, list.map(x => row([x.ref], x.n, x.sub)))).join('')) || '<p>Add clothes, beauty or medicine first, then pick them here.</p>';
+        }
+
+        function togglePick(refs) {
+            changeTrip(t => {
+                if (refs.every(r => t.items.some(i => i.ref === r))) { t.items = t.items.filter(i => !refs.includes(i.ref)); return; }
+                pickGroups().forEach(([cat, , , list]) => list.forEach(x => { if (refs.includes(x.ref) && !t.items.some(i => i.ref === x.ref)) t.items.push(packLine(x.n, cat, x.ref)); }));
+            });
+            renderPicker();
+        }
+
+        // --- ONE EDIT FORM for everything but clothes ---
         const FORMS = {
             pantry: { one: 'food', hint: 'Canned tuna', picks: [['zone', 'Where it is', ZONES], ['stock', 'How much is left', [['Full', 'full', 'green'], ['Low', 'half', 'orange'], ['Out', 'empty', 'red']]]], date: [1, 6, 12] },
             beauty: { one: 'product', hint: 'Juicy lasting tint', picks: [['category', 'Kind', BEAUTY]], notes: true, date: [6, 12, 24] },
-            restock: { one: 'thing to buy', hint: 'Oat milk', picks: [['category', 'Kind', BUY]] }
+            restock: { one: 'thing to buy', hint: 'Oat milk', picks: [['category', 'Kind', BUY]] },
+            medicine: { one: 'medicine', hint: 'Paracetamol', picks: [['category', 'Kind', MEDS], ['stock', 'How much is left', [['Full', 'full', 'green'], ['Low', 'half', 'orange'], ['Out', 'empty', 'red']]]], notes: true, notesLabel: 'What it is for', notesHint: 'Headache', date: [6, 12, 24] },
+            trips: { one: 'trip', hint: 'Beach weekend', picks: [], date: [], dateKey: 'date', dateLabel: 'When you leave', fresh: () => ({ items: [] }) },
+            upkeep: { one: 'task', hint: 'Change the bedsheets', picks: [], every: true, date: [], dateKey: 'last', dateLabel: 'When you last did it' }
         };
         let editing = null;
 
         function openEdit(kind, id = null) {
             const f = FORMS[kind], was = id && hubData[kind].find(x => x.id === id);
             if (id && !was) return;
-            const firstPick = { pantry: pantryFilter, beauty: beautyView, restock: restockView }[kind];
+            const firstPick = { pantry: pantryFilter, beauty: beautyView, restock: restockView, medicine: medicineView }[kind];
             editing = { kind, id, vals: {} };
             f.picks.forEach(([key, , opts], n) => { editing.vals[key] = was ? was[key] : n === 0 && activeModule === kind && firstPick !== 'All' ? firstPick : opts[0][0]; });
             $('edit-form').innerHTML = `
                 <div class="between"><h2 id="edit-title">${was ? 'Edit ' : 'Add '}${f.one}</h2><button type="button" class="help" onclick="closeDialogs()" title="Close" aria-label="Close">${ic('x')}</button></div>
                 <label class="field">Name<input id="e-name" required autocomplete="off" placeholder="${f.hint}" value="${escapeHtml(was?.name)}"></label>
                 ${f.picks.map(([key, label, opts]) => `<div class="field"><span>${label}</span><div class="pick tall" role="group" aria-label="${label}" data-pick="${key}" style="--n:${opts.length}">${opts.map(([v, i, h]) => `<button type="button" class="hue h-${h}" data-v="${escapeHtml(v)}" aria-pressed="${editing.vals[key] === v}" onclick="pickEdit('${key}', this)">${ic(i)}${nameTag(v)}</button>`).join('')}</div></div>`).join('')}
-                ${f.notes ? `<label class="field">Shade or notes<input id="e-notes" autocomplete="off" placeholder="06 Figfig" value="${escapeHtml(was?.notes)}"></label>` : ''}
-                ${f.date ? `<label class="field">Expires<input id="e-expiry" type="date" value="${escapeHtml(was?.expiry)}"></label>
-                <div class="pick" style="--n:4">${f.date.map(m => `<button type="button" onclick="$('e-expiry').value = getDateOffsetMonths(${m})">+${m}M</button>`).join('')}<button type="button" onclick="$('e-expiry').value = ''">None</button></div>` : ''}
+                ${f.notes ? `<label class="field">${f.notesLabel || 'Shade or notes'}<input id="e-notes" autocomplete="off" placeholder="${f.notesHint || '06 Figfig'}" value="${escapeHtml(was?.notes)}"></label>` : ''}
+                ${f.every ? `<div class="field"><span>How often</span><div class="two"><input id="e-every" type="number" inputmode="numeric" min="1" max="365" step="1" required aria-label="How many" value="${Number(was?.every) || 2}"><select id="e-unit" aria-label="Days, weeks or months">${UNITS.map(u => `<option ${u === (was?.unit || 'weeks') ? 'selected' : ''}>${u}</option>`).join('')}</select></div></div>` : ''}
+                ${f.date ? `<label class="field">${f.dateLabel || 'Expires'}<input id="e-expiry" type="date" value="${escapeHtml(was?.[f.dateKey || 'expiry'])}"></label>` : ''}
+                ${f.date?.length ? `<div class="pick" style="--n:4">${f.date.map(m => `<button type="button" onclick="$('e-expiry').value = getDateOffsetMonths(${m})">+${m}M</button>`).join('')}<button type="button" onclick="$('e-expiry').value = ''">None</button></div>` : ''}
                 <button class="main">Save</button>
-                ${was ? `<div class="between">${kind !== 'restock' ? `<button type="button" class="link" onclick="closeDialogs(); restockFrom('${kind}', ${arg(id)})">Add to Restock</button>` : '<span></span>'}<button type="button" class="link bad" onclick="closeDialogs(); deleteEntry('${kind}', ${arg(id)})">Delete</button></div>` : ''}`;
+                ${was ? `<div class="between">${['pantry', 'beauty', 'medicine'].includes(kind) ? `<button type="button" class="link" onclick="closeDialogs(); restockFrom('${kind}', ${arg(id)})">Add to Restock</button>` : '<span></span>'}<button type="button" class="link bad" onclick="closeDialogs(); deleteEntry('${kind}', ${arg(id)})">Delete</button></div>` : ''}`;
             openDialog('edit');
             if (!was) $('e-name').focus();
         }
@@ -2200,10 +2463,12 @@
             if (!name) return;
             const x = { ...vals, name };
             if (FORMS[kind].notes) x.notes = $('e-notes').value.trim();
-            if (FORMS[kind].date) x.expiry = $('e-expiry').value || '';
+            if (FORMS[kind].date) x[FORMS[kind].dateKey || 'expiry'] = $('e-expiry').value || '';
+            if (FORMS[kind].every) Object.assign(x, { every: Math.max(1, Math.round(Number($('e-every').value)) || 1), unit: $('e-unit').value });
             const was = id && hubData[kind].find(y => y.id === id);
             if (was) Object.assign(was, x);
-            else hubData[kind].unshift({ id: newId(kind[0]), ...x, ...(kind === 'restock' ? { done: false } : {}) });
+            else hubData[kind].unshift({ id: newId(kind[0]), ...x, ...(kind === 'restock' ? { done: false } : {}), ...FORMS[kind].fresh?.() });
+            if (!was && kind === 'trips') tripOpen = hubData.trips[0].id;
             closeDialogs();
             saveHubData();
             renderActive();
@@ -2213,8 +2478,8 @@
         const deleteEntry = (kind, id) => removeWithUndo(kind, id, x => `Deleted ${x.name}`);
 
         function restockFrom(kind, id) {
-            const x = kind === 'pantry' ? hubData.pantry.find(p => p.id === id) : getSyncedBeautyItems().find(b => b.id === id);
-            if (x) pushToRestock(x.name, kind === 'pantry' ? 'Grocery' : 'Beauty');
+            const x = kind !== 'beauty' ? hubData[kind].find(p => p.id === id) : getSyncedBeautyItems().find(b => b.id === id);
+            if (x) pushToRestock(x.name, { pantry: 'Grocery', medicine: 'Health' }[kind] || 'Beauty');
             if ($('urgent').open) renderUrgent();
             renderActive();
         }
@@ -2615,18 +2880,24 @@
         const thumb = w => `<span style="--c:${w.photo ? 'var(--soft)' : hexOr(w.color)}" title="${escapeHtml(w.name)}">${isPhoto(w.photo) ? `<img src="${escapeHtml(w.photo)}" alt="${escapeHtml(w.name)}">` : ic('hanger', 24)}</span>`;
 
         function renderWardrobeModule() {
-            const all = hubData.wardrobe, dirty = all.filter(w => !w.clean), outfits = wardrobeView === 'outfits';
-            $('wardrobe-views').innerHTML = viewTabs([['clothes', 'Clothes', 'hanger', 'red'], ['laundry', 'Laundry', 'wash', 'blue'], ['outfits', 'Outfits', 'heart', 'pink']], wardrobeView, 'setWardrobeView');
-            $('wardrobe-stats').textContent = outfits ? plural(hubData.outfits.length, 'outfit') + ' saved' : `${plural(all.length, 'piece')}, ${dirty.length} in the laundry`;
+            const all = hubData.wardrobe, dirty = all.filter(w => !w.clean), outfits = wardrobeView === 'outfits', packing = wardrobeView === 'packing';
+            $('wardrobe-views').innerHTML = viewTabs([['clothes', 'Clothes', 'hanger', 'red'], ['laundry', 'Laundry', 'wash', 'blue'], ['outfits', 'Outfits', 'heart', 'pink'], ['packing', 'Packing', 'plane', 'teal']], wardrobeView, 'setWardrobeView');
+            $('wardrobe-add').innerHTML = ic('plus') + (packing ? 'Trip' : 'Piece');
+            $('wardrobe-add').setAttribute('onclick', packing ? "openEdit('trips')" : 'openPiece()');
+            $('packing').classList.toggle('hidden', !packing);
+            const typed = $('pack-name')?.value || '';
+            $('packing').innerHTML = packing ? renderPacking() : '';
+            if ($('pack-name')) $('pack-name').value = typed;
+            $('wardrobe-stats').textContent = packing ? plural(hubData.trips.length, 'trip') : outfits ? plural(hubData.outfits.length, 'outfit') + ' saved' : `${plural(all.length, 'piece')}, ${dirty.length} in the laundry`;
 
             const base = wardrobeView === 'laundry' ? dirty : all;
             const cats = CLOTHES.filter(c => base.some(w => w.category === c));
             if (wardrobeFilter !== 'All' && !cats.includes(wardrobeFilter)) wardrobeFilter = 'All';
-            $('wardrobe-cat-filters').classList.toggle('hidden', outfits || cats.length < 2);
+            $('wardrobe-cat-filters').classList.toggle('hidden', outfits || packing || cats.length < 2);
             $('wardrobe-cat-filters').innerHTML = ['All', ...cats].map(c => `<button type="button" aria-pressed="${wardrobeFilter === c}" onclick="setWardrobeFilter('${c}')">${c}<small>${c === 'All' ? base.length : base.filter(w => w.category === c).length}</small></button>`).join('');
 
             const list = wardrobeFilter === 'All' ? base : base.filter(w => w.category === wardrobeFilter);
-            $('wardrobe-grid').classList.toggle('hidden', outfits);
+            $('wardrobe-grid').classList.toggle('hidden', outfits || packing);
             $('wardrobe-grid').innerHTML = list.map(w => {
                 const on = outfitPickIds.includes(w.id), cut = w.isCutout || /^data:image\/(webp|png)/.test(w.photo || '');
                 return `<div class="cloth ${on ? 'on' : ''}">
@@ -2649,18 +2920,18 @@
             }).join('') || '<p>No outfits yet. In Clothes, tap the pieces that go together and save them.</p>';
 
             const picked = all.filter(w => outfitPickIds.includes(w.id)), bar = $('wardrobe-outfit-bar');
-            bar.classList.toggle('hidden', outfits || !picked.length);
+            bar.classList.toggle('hidden', outfits || packing || !picked.length);
             bar.innerHTML = `<div class="thumbs">${picked.map(thumb).join('')}</div><div class="between"><small>${plural(picked.length, 'piece')} picked</small><div class="chips"><button type="button" onclick="clearOutfitPick()">Clear</button><button type="button" aria-pressed="true" onclick="saveCurrentOutfit()">Save outfit</button></div></div>`;
         }
 
         // --- PANTRY MODULE ---
-        function cyclePantryStock(id) {
-            const item = hubData.pantry.find(p => p.id === id);
+        function cycleStock(kind, id) {
+            const item = hubData[kind].find(p => p.id === id);
             if (!item) return;
             const order = ['Full', 'Low', 'Out'];
             item.stock = order[(order.indexOf(item.stock) + 1) % order.length];
             saveHubData();
-            renderPantryModule();
+            renderActive();
         }
 
         function pushToRestock(name, category) {
@@ -2690,19 +2961,21 @@
         };
         const buyButton = (kind, x) => `<button type="button" class="help" onclick="restockFrom('${kind}', ${arg(x.id)})" title="Add to Restock" aria-label="Add ${escapeHtml(x.name)} to Restock">${ic('buy')}</button>`;
 
+        // Something with an amount left: its date, Full / Low / Out, and Restock.
+        function stockRow(kind, x) {
+            const hue = { Full: 'green', Low: 'orange', Out: 'red' }[x.stock] || 'steel';
+            return `<div class="row"><button type="button" class="item" onclick="openEdit('${kind}', ${arg(x.id)})"><span>${escapeHtml(x.name)}<small>${[x.notes ? escapeHtml(x.notes) : '', expirySay(x.expiry) || (x.notes ? '' : 'No date')].filter(Boolean).join(', ')}</small></span></button>
+                <button type="button" class="stock h-${hue}" onclick="cycleStock('${kind}', ${arg(x.id)})" title="Full, Low or Out" aria-label="${escapeHtml(x.name)} is ${escapeHtml(x.stock)}. Change it"><i>${escapeHtml(x.stock)}</i></button>${buyButton(kind, x)}</div>`;
+        }
+
         function renderPantryModule() {
             $('pantry-zone-filters').innerHTML = viewTabs([['All', 'All', 'list', 'green'], ...ZONES.map(([z, i, h]) => [z, z, i, h])], pantryFilter, 'setPantryFilter');
             const low = hubData.pantry.filter(p => p.stock === 'Low').length, out = hubData.pantry.filter(p => p.stock === 'Out').length;
             $('pantry-stats').textContent = [plural(hubData.pantry.length, 'thing'), low && `${low} low`, out && `${out} out`].filter(Boolean).join(', ');
 
             const items = hubData.pantry.filter(p => pantryFilter === 'All' || p.zone === pantryFilter).sort(byDate);
-            const row = p => {
-                const hue = { Full: 'green', Low: 'orange', Out: 'red' }[p.stock] || 'steel';
-                return `<div class="row"><button type="button" class="item" onclick="openEdit('pantry', ${arg(p.id)})"><span>${escapeHtml(p.name)}<small>${expirySay(p.expiry) || 'No date'}</small></span></button>
-                    <button type="button" class="stock h-${hue}" onclick="cyclePantryStock(${arg(p.id)})" title="Full, Low or Out" aria-label="${escapeHtml(p.name)} is ${escapeHtml(p.stock)}. Change it"><i>${escapeHtml(p.stock)}</i></button>${buyButton('pantry', p)}</div>`;
-            };
             $('pantry-list').classList.toggle('one', pantryFilter !== 'All');
-            $('pantry-list').innerHTML = grouped(ZONES, items, 'zone', row) || '<p>Nothing here yet. Press Food to add some.</p>';
+            $('pantry-list').innerHTML = grouped(ZONES, items, 'zone', p => stockRow('pantry', p)) || '<p>Nothing here yet. Press Food to add some.</p>';
         }
 
         // --- BEAUTY MODULE ---
@@ -3069,9 +3342,10 @@
 
         // On a phone, swipe sideways to go to the next view, like in Orbit.
         const SWIPES = {
-            wardrobe: [() => ['clothes', 'laundry', 'outfits'], () => wardrobeView, v => setWardrobeView(v)],
+            wardrobe: [() => ['clothes', 'laundry', 'outfits', 'packing'], () => wardrobeView, v => setWardrobeView(v)],
             pantry: [() => ['All', ...ZONES.map(z => z[0])], () => pantryFilter, v => setPantryFilter(v)],
             beauty: [() => ['All', ...BEAUTY.map(z => z[0])], () => beautyView, v => setBeautyView(v)],
+            medicine: [() => ['All', ...MEDS.map(z => z[0])], () => medicineView, v => setMedicineView(v)],
             restock: [() => ['All', ...BUY.map(z => z[0])], () => restockView, v => setRestockView(v)]
         };
         function listenForSwipes() {
@@ -3125,6 +3399,9 @@
                 if (Array.isArray(data.hub.outfits)) hubData.outfits = data.hub.outfits;
                 if (Array.isArray(data.hub.pantry)) hubData.pantry = data.hub.pantry;
                 if (Array.isArray(data.hub.beauty)) hubData.beauty = data.hub.beauty;
+                if (Array.isArray(data.hub.medicine)) hubData.medicine = data.hub.medicine;
+                if (Array.isArray(data.hub.trips)) hubData.trips = withItems(data.hub.trips);
+                if (Array.isArray(data.hub.upkeep)) hubData.upkeep = data.hub.upkeep;
                 if (Array.isArray(data.hub.restock)) hubData.restock = data.hub.restock;
                 if (Array.isArray(data.hub.wardrobe)) hubData.wardrobe = data.hub.wardrobe;
                 try { localStorage.setItem(ORRERY_HUB_KEY, JSON.stringify(hubData)); } catch (e) {}
@@ -3283,6 +3560,9 @@
                             outfits: d.outfits,
                             pantry: d.pantry,
                             beauty: d.beauty,
+                            medicine: d.medicine,
+                            trips: d.trips,
+                            upkeep: d.upkeep,
                             restock: d.restock
                         }
                     });
@@ -3327,6 +3607,9 @@
                     outfits: hub.outfits || [],
                     pantry: hub.pantry || [],
                     beauty: hub.beauty || [],
+                    medicine: hub.medicine || [],
+                    trips: hub.trips || [],
+                    upkeep: hub.upkeep || [],
                     restock: hub.restock || [],
                     updatedAt: Date.now()
                 }, { merge: true });
