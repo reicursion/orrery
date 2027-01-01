@@ -203,6 +203,9 @@
         .countleft b { font-size: 20px }
         .count.first .countleft b { font-size: 30px }
 
+        .newbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 20px; background: var(--tint); flex: none }
+        .newbar .line { flex: none }
+
         /* Spaces */
         #spaces-view { height: 100%; display: flex; position: relative; overflow: hidden }
         .roommain { flex: 1; display: flex; flex-direction: column }
@@ -245,6 +248,7 @@
 
         /* Wardrobe */
         .closet { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px }
+        .closet.wider { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) }
         .cloth { border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column }
         .cloth.on { border-color: var(--hot); box-shadow: 0 0 0 1px var(--hot) }
         .cloth > button { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; border-radius: 0; flex: 1 }
@@ -294,16 +298,17 @@
             .tools { width: 100%; flex-wrap: nowrap }
             .tools button { flex: 1; flex-direction: column; gap: 3px; font-size: 11px; padding: 6px 0; min-height: 52px }
             .slot-tag { white-space: normal; max-width: 96px; font-size: 11px; padding: 2px 6px }
-            #spaces-furniture-panel, #slot-editor-panel { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; width: auto; max-height: 72%; border: 0; border-top: 1px solid var(--edge); border-radius: 12px 12px 0 0; box-shadow: 0 -8px 24px rgb(0 0 0 / .14) }
+            #spaces-furniture-panel, #slot-editor-panel { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; width: auto; max-height: 72%; border: 0; border-top: 1px solid var(--edge) }
         }
         @media (max-width: 350px) { .clockrow { gap: 6px } .now { font-size: 18px } }
         @media (min-width: 900px) {
             .slim { display: none !important }
             h1 { font-size: 25px }
-            #app { display: grid; grid-template: 78px minmax(0, 1fr) / 76px minmax(0, 1fr) }
-            #main { grid-column: 2; grid-row: 2 }
+            #app { display: grid; grid-template: auto 78px minmax(0, 1fr) / 76px minmax(0, 1fr) }
+            .newbar { grid-column: 2; grid-row: 1 }
+            #main { grid-column: 2; grid-row: 3 }
             footer { display: contents }
-            .catch { grid-column: 2; grid-row: 1; padding: 16px 20px; width: 100%; max-width: 1080px; margin: 0 auto; z-index: 5 }
+            .catch { grid-column: 2; grid-row: 2; padding: 16px 20px; width: 100%; max-width: 1080px; margin: 0 auto; z-index: 5 }
             .catch input { border-color: var(--edge) }
             #app:has(#spaces-view:not(.hidden)) .catch { max-width: none; border-bottom: 1px solid var(--rule) }
             .catchto { left: 20px; right: 20px; bottom: auto; top: 68px; max-width: 560px; box-shadow: 0 6px 20px #0002; flex-direction: column-reverse }
@@ -392,6 +397,7 @@
     </defs></svg>
 
     <div id="app">
+        <div id="newbar" class="newbar hidden" role="status"><span>A newer Orrery is ready.</span><button type="button" class="line" onclick="updateNow()">Update</button></div>
         <main id="main">
             <!-- HOME, laid out like Orbit's Today -->
             <section id="module-home">
@@ -508,14 +514,14 @@
                 </div>
                 <aside id="slot-editor-panel" class="side hidden" aria-label="What's inside">
                     <div class="between">
-                        <div><small id="slot-editor-parent"></small><h2 id="slot-editor-title"></h2></div>
+                        <div><button type="button" class="link" id="slot-back" onclick="showSpots(activeSlot.parentKey)"></button><h2 id="slot-editor-title"></h2><small id="slot-editor-parent"></small></div>
                         <div class="arrows"><button type="button" onclick="closeSlotEditor()" title="Close" aria-label="Close"><svg width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button></div>
                     </div>
                     <div id="slot-items-list"></div>
-                    <form onsubmit="addStuffToSlot(event)" class="stack">
+                    <form id="slot-form" onsubmit="addStuffToSlot(event)" class="stack">
                         <div class="add"><input id="stuff-name-input" type="text" required autocomplete="off" aria-label="New item" placeholder="Lip tint"><button class="line" title="Add" aria-label="Add"><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
                         <label class="field">Kind
-                            <select id="stuff-type-select">
+                            <select id="stuff-type-select" onchange="syncStuffForm()">
                                 <option value="makeup">Makeup</option>
                                 <option value="bottles">Skincare or bottles</option>
                                 <option value="folded">Folded clothes</option>
@@ -526,12 +532,15 @@
                                 <option value="misc">Small things</option>
                             </select>
                         </label>
+                        <button type="button" class="line full" id="stuff-photo" onclick="openPiece(null, $('stuff-name-input').value.trim(), activeSlot.slotId)"><svg width="20" height="20" aria-hidden="true"><use href="#i-camera"/></svg>Add clothes with a photo</button>
+                        <div id="stuff-dates" class="stack">
                         <label class="field">Expires<input id="stuff-expiry-input" type="date"></label>
                         <div class="pick" style="--n:4">
                             <button type="button" onclick="setExpiryOffsetMonths(6)">+6M</button>
                             <button type="button" onclick="setExpiryOffsetMonths(12)">+12M</button>
                             <button type="button" onclick="setExpiryOffsetMonths(24)">+24M</button>
                             <button type="button" onclick="clearExpiryInput()">None</button>
+                        </div>
                         </div>
                         <div class="field">Color<div id="stuff-color-picker" class="swatches"></div></div>
                         <div class="field">Quick add<div id="stuff-quick-chips" class="chips"></div></div>
@@ -541,16 +550,36 @@
 
             <!-- WARDROBE -->
             <section id="module-wardrobe" class="hidden">
-                <div class="title"><div class="between"><h1>Wardrobe</h1><button type="button" class="line" id="wardrobe-add"></button></div></div>
-                <div class="views"><div id="wardrobe-views" class="pick top tall" style="--n:4"></div></div>
-                <div class="sub"><p id="wardrobe-stats"></p></div>
+                <div class="title"><div class="between"><h1>Wardrobe</h1><button type="button" class="line" onclick="openPiece()"><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"/></svg>Piece</button></div></div>
+                <div class="views"><div id="wardrobe-views" class="pick top tall" style="--n:2"></div></div>
+                <div class="sub between" style="flex-wrap:wrap"><p id="wardrobe-stats"></p><div class="chips"><button type="button" onclick="switchModule('outfits')"><svg width="17" height="17" aria-hidden="true"><use href="#i-heart"/></svg>Outfits</button><button type="button" onclick="tripOpen = null; switchModule('packing')"><svg width="17" height="17" aria-hidden="true"><use href="#i-plane"/></svg>Packing</button></div></div>
                 <div class="cols one">
+                    <div id="wardrobe-old" class="tip hidden"></div>
                     <div id="wardrobe-cat-filters" class="chips filters"></div>
                     <div id="wardrobe-grid" class="closet"></div>
-                    <div id="wardrobe-lookbook-grid" class="stack"></div>
-                    <div id="packing"></div>
                 </div>
-                <div id="wardrobe-outfit-bar" class="picked hidden"></div>
+            </section>
+
+            <!-- OUTFITS, opened from Wardrobe -->
+            <section id="module-outfits" class="hidden">
+                <div class="title"><button type="button" class="link" id="outfit-back"></button><div class="between"><h1 id="outfit-title">Outfits</h1><button type="button" class="line" id="outfit-new" onclick="startOutfit()"><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"/></svg>Outfit</button></div></div>
+                <div class="sub" style="padding-top:8px"><p id="outfit-stats"></p></div>
+                <div class="cols one">
+                    <div id="outfit-list" class="closet wider"></div>
+                    <form id="outfit-form" class="stack hidden" onsubmit="saveOutfit(event)">
+                        <label class="field">Name<input id="outfit-name" autocomplete="off" placeholder="Sunday brunch"></label>
+                        <div id="outfit-cats" class="chips filters"></div>
+                        <div id="outfit-grid" class="closet"></div>
+                    </form>
+                </div>
+                <div id="outfit-bar" class="picked hidden"></div>
+            </section>
+
+            <!-- PACKING, opened from Wardrobe -->
+            <section id="module-packing" class="hidden">
+                <div class="title"><button type="button" class="link" onclick="switchModule('wardrobe')">Wardrobe</button><div class="between"><h1>Packing</h1><button type="button" class="line" onclick="openEdit('trips')"><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"/></svg>Trip</button></div></div>
+                <div class="sub" style="padding-top:8px"><p id="packing-stats"></p></div>
+                <div class="cols one"><div id="packing"></div></div>
             </section>
 
             <!-- PANTRY -->
@@ -648,6 +677,10 @@
                                 <kbd>Arrows</kbd><span>Nudge it. Hold Shift for 1 cm</span>
                             </div>
                         </div>
+                        <div class="block">
+                            <div class="name hue h-teal"><svg width="20" height="20" aria-hidden="true"><use href="#i-turn"/></svg>Version</div>
+                            <div class="between"><span><span id="version-now"></span><small id="version-say" role="status"></small></span><button type="button" class="line" id="version-btn" onclick="checkNewer(true)">Check for updates</button></div>
+                        </div>
                         <details class="block">
                             <summary class="name" style="cursor:pointer;min-height:44px">Use your own Firebase project<svg width="20" height="20" aria-hidden="true"><use href="#i-vdown"/></svg></summary>
                             <div class="stack">
@@ -694,7 +727,12 @@
                 </label>
                 <label class="field">Vibe<input id="w-vibe" type="text" autocomplete="off" placeholder="Everyday"></label>
             </div>
-            <label class="field">Where it lives<input id="w-location" type="text" autocomplete="off" placeholder="BRIMNES · Hanging Rod"></label>
+            <div class="two">
+                <label class="field">Furniture<select id="w-furniture" required onchange="fillSpots()"></select></label>
+                <label class="field" id="w-slot-wrap">Spot<select id="w-slot"></select></label>
+                <label class="field hidden" id="w-else-wrap">Where<input id="w-location" type="text" autocomplete="off" placeholder="Suitcase"></label>
+            </div>
+            <button type="button" class="link hidden" id="w-show" onclick="const { key, slot } = placeOf(hubData.wardrobe.find(w => w.id === editingPiece)); leaveTo(() => jumpToSlotFromInventory(key, slot))">See it in the room</button>
             <div class="field">Photo
                 <button type="button" class="line full" onclick="document.getElementById('w-photo').click()"><svg width="20" height="20" aria-hidden="true"><use href="#i-camera"/></svg><span id="w-photo-label">Choose a photo</span></button>
                 <input id="w-photo" type="file" accept="image/*" class="hidden" onchange="handleWardrobePhotoUpload(event)">
@@ -825,6 +863,38 @@
         }
 
         // ============================================================
+        // UPDATES
+        // Raise this number with every change you publish. Open pages compare it with the website's and offer Update.
+        // ============================================================
+        const VERSION = 2;
+        let newerReady = false, lookedAt = 0;
+
+        async function checkNewer(asked = false) {
+            if (!asked && (newerReady || Date.now() - lookedAt < 60000)) return;
+            lookedAt = Date.now();
+            const say = t => { $('version-say').textContent = t; };
+            if (asked) say('Checking');
+            try {
+                const page = await fetch(`/index.html?now=${Date.now()}`, { cache: 'no-store' });
+                const there = Number((await page.text()).match(/const VERSION = (\d+)/)?.[1]);
+                if (!page.ok || !there) throw 0;
+                newerReady = there > VERSION;
+                $('newbar').classList.toggle('hidden', !newerReady);
+                $('version-btn').textContent = newerReady ? 'Update' : 'Check for updates';
+                $('version-btn').setAttribute('onclick', newerReady ? 'updateNow()' : 'checkNewer(true)');
+                if (asked || newerReady) say(newerReady ? 'A newer one is ready.' : 'This is the newest version.');
+            } catch (e) {
+                if (asked) say("Couldn't check. Try again when you're online.");
+            }
+        }
+
+        // Sends what is still waiting to sync, then opens the new version.
+        async function updateNow() {
+            await Promise.race([window.OrreryCloud?.flush?.(), new Promise(ok => setTimeout(ok, 3000))]).catch(() => {});
+            location.reload();
+        }
+
+        // ============================================================
         // CONSTANTS & GLOBAL STATE
         // ============================================================
         const ROOM_W = 2.83;
@@ -908,7 +978,10 @@
             { name: 'Sunscreen SPF50',  type: 'bottles', color: '#f2d8b3' },
             { name: 'Blush / Compact',  type: 'makeup',  color: '#f3c6bd' },
             { name: 'Mascara',          type: 'makeup',  color: '#d9c7e8' },
-            { name: 'Folded Tees',      type: 'folded',  color: '#c7d9ea' },
+            { name: 'White tee',        type: 'folded',  color: '#e5e0de' },
+            { name: 'Jeans',            type: 'folded',  color: '#c7d9ea' },
+            { name: 'Dress',            type: 'hanging', color: '#e6b3c0' },
+            { name: 'Sneakers',         type: 'shoes',   color: '#e5e0de' },
             { name: 'Storage Bin',      type: 'bin',     color: '#e5e0de' },
             { name: 'Notebooks',        type: 'books',   color: '#c9d9c5' }
         ];
@@ -1405,6 +1478,7 @@
             orbit.radius = desiredOrbit.radius;
 
             setViewMode('3d');
+            if (COMPARTMENTS[key] && !isNarrow()) showSpots(key);
             setTimeout(() => {
                 updateOrthoFrustum();
                 renderSlotOverlays();
@@ -1461,7 +1535,71 @@
         }
 
         const PIECES = { brimnes: ['BRIMNES', '#c14c8a', 'pink'], foldable: ['3-Tier', '#cb912f', 'orange'], desk: ['LAGKAPTEN', '#9f6b53', 'brown'], micke: ['MICKE', '#337ea9', 'blue'], raskog: ['RÅSKOG', '#448361', 'green'], kallax: ['KALLAX', '#d9730d', 'orange'], bed: ['Sofa bed', '#9065b0', 'purple'], mirror: ['Mirror', '#a6a299', 'steel'] };
-        const insideOf = key => (COMPARTMENTS[key] || []).reduce((n, s) => n + (stuffData[s.id] || []).length, 0);
+        const insideOf = key => (COMPARTMENTS[key] || []).reduce((n, s) => n + inSlot(s.id).length, 0);
+
+        // ============================================================
+        // WHERE CLOTHES LIVE
+        // A piece of clothing keeps the id of its spot, so Wardrobe and the room read the same record.
+        // ============================================================
+        const SPOTS = Object.fromEntries(Object.entries(COMPARTMENTS).flatMap(([key, slots]) => slots.map(slot => [slot.id, { key, slot }])));
+        const spotSay = id => `${PIECES[SPOTS[id].key][0]} · ${SPOTS[id].slot.label}`;
+        const CLOTH_KINDS = ['hanging', 'folded', 'shoes'];
+
+        // Older clothes only have words, like "BRIMNES · Hanging Rod". Finds the furniture and spot they mean.
+        const readPlace = (() => {
+            const seen = new Map(), flat = t => foldWord(t).replace(/[^a-z0-9]+/g, ' ').trim();
+            return text => {
+                if (!seen.has(text)) {
+                    const [a, b] = String(text || '').split(/[·,]/).map(flat);
+                    const key = a && Object.keys(COMPARTMENTS).find(k => a.includes(flat(PIECES[k][0]))) || '';
+                    seen.set(text, { key, slot: key && b && COMPARTMENTS[key].find(x => flat(x.label).startsWith(b))?.id || '' });
+                }
+                return seen.get(text);
+            };
+        })();
+        const placeOf = w => SPOTS[w.slot] ? { key: SPOTS[w.slot].key, slot: w.slot } : readPlace(w.location);
+        const placeSay = w => placeOf(w).slot ? spotSay(placeOf(w).slot) : w.location || '';
+
+        // Everything in a spot: things added in the room, then clothes from Wardrobe.
+        const inSlot = id => [...(stuffData[id] || []), ...hubData.wardrobe.filter(w => placeOf(w).slot === id).map(w => ({
+            id: w.id, name: w.name, color: w.color, expiry: '', cloth: w,
+            type: ['Shoes', 'Bags'].includes(w.category) ? 'shoes' : SPOTS[id].slot.defaultType === 'hanging' ? 'hanging' : 'folded'
+        }))];
+
+        // Draws the room again when clothes moved, changed or went to the laundry.
+        let clothesDrawn = '';
+        function refreshRoom() {
+            const now = JSON.stringify(hubData.wardrobe.map(w => [w.id, w.name, placeOf(w).slot, w.clean, w.color, w.category]));
+            if (now === clothesDrawn) return;
+            clothesDrawn = now;
+            Object.keys(slotGroups).forEach(rebuildSlotMiniatures);
+            refreshSlotPanel();
+            renderSlotOverlays();
+        }
+
+        const guessCloth = (name, type) => [['Shoes', /shoe|sneaker|sandal|heels|boots|slipper/], ['Bags', /\bbags?\b|tote|backpack|purse/], ['Bottoms', /jeans|pants|trouser|\bshorts\b|skirt|legging/], ['Outerwear', /jacket|coat|cardigan|hoodie|blazer/], ['Dresses', /dress|jumpsuit/], ['Accessories', /belt|scarf|\bhat\b|\bcap\b|socks|underwear|\bbra\b/]].find(([, re]) => re.test(name.toLowerCase()))?.[0] || (type === 'shoes' ? 'Shoes' : 'Tops');
+        const newCloth = (name, slot, type, color) => ({ id: newId('w'), name, category: guessCloth(name, type), slot, location: spotSay(slot), vibe: '', clean: true, photo: '', isCutout: false, color });
+
+        // Clothes typed into the room before the two were joined.
+        const oldRoomClothes = () => Object.keys(SPOTS).flatMap(slot => (stuffData[slot] || []).filter(x => CLOTH_KINDS.includes(x.type)).map(x => ({ slot, x })));
+        function joinRoomClothes() {
+            const before = JSON.parse(JSON.stringify(stuffData)), found = oldRoomClothes();
+            const pieces = found.map(({ slot, x }) => newCloth(x.name, slot, x.type, hexOr(x.color)));
+            found.forEach(({ slot, x }) => { stuffData[slot] = stuffData[slot].filter(y => y !== x); });
+            hubData.wardrobe = [...pieces, ...hubData.wardrobe];
+            saveStuff();
+            saveHubData();
+            pieces.forEach(p => window.OrreryCloud?.syncWardrobePiece(p));
+            renderActive();
+            showToast(`Added ${plural(pieces.length, 'piece')} to Wardrobe`, () => {
+                stuffData = before;
+                hubData.wardrobe = hubData.wardrobe.filter(w => !pieces.some(p => p.id === w.id));
+                pieces.forEach(p => window.OrreryCloud?.deleteWardrobePieceCloud(p.id));
+                saveStuff();
+                saveHubData();
+                renderActive();
+            });
+        }
 
         function renderFurnitureList() {
             const el = $('furniture-list');
@@ -1662,11 +1800,6 @@
             if (picker) {
                 picker.innerHTML = STUFF_COLORS.map(hex => `<button type="button" data-swatch="${hex}" onclick="selectStuffColor('${hex}')" aria-pressed="${hex === selectedStuffColor}" aria-label="Color ${hex}" style="background:${hex}"></button>`).join('');
             }
-            const chips = document.getElementById('stuff-quick-chips');
-            if (chips) {
-                chips.innerHTML = QUICK_CHIPS.map((c, idx) => `<button type="button" onclick="quickAddStuff(${idx})">${ic('plus', 14)}${escapeHtml(c.name)}</button>`).join('');
-            }
-
             Object.entries(COMPARTMENTS).forEach(([parentKey, slots]) => {
                 const parentObj = draggableItems[parentKey];
                 if (!parentObj) return;
@@ -1691,7 +1824,7 @@
             const { group, slot } = entry;
             while (group.children.length > 0) group.remove(group.children[0]);
 
-            const items = stuffData[slotId] || [];
+            const items = inSlot(slotId).filter(x => !x.cloth || x.cloth.clean);
             if (!items.length) return;
 
             const maxShow = Math.min(items.length, 6);
@@ -1743,7 +1876,7 @@
                 if (worldPos.z > 1) return '';
                 const sx = (worldPos.x * 0.5 + 0.5) * w;
                 const sy = (-worldPos.y * 0.5 + 0.5) * h;
-                const items = stuffData[slot.id] || [];
+                const items = inSlot(slot.id);
                 const isSelected = activeSlot && activeSlot.slotId === slot.id;
                 const emptyClass = items.length === 0 ? 'is-empty' : '';
                 const labelText = items.length > 0 ? `${slot.label} (${items.length})` : `+ ${slot.label}`;
@@ -1756,16 +1889,53 @@
             const slot = (COMPARTMENTS[parentKey] || []).find(s => s.id === slotId);
             if (!slot) return;
             activeSlot = { parentKey, slotId };
-            $('slot-editor-parent').textContent = PRESETS[parentKey]?.title || parentKey;
+            $('slot-back').textContent = PRESETS[parentKey].title;
+            $('slot-back').classList.remove('hidden');
             $('slot-editor-title').textContent = slot.label;
-            const typeSel = $('stuff-type-select');
-            if (typeSel && slot.defaultType) typeSel.value = slot.defaultType;
-            if (isNarrow()) toggleSpacesPanel(false);
+            $('slot-editor-parent').textContent = '';
+            $('slot-form').classList.remove('hidden');
+            $('stuff-type-select').value = slot.defaultType || 'misc';
+            syncStuffForm();
+            showSlotPanel();
+            renderSlotItemsList();
+            renderSlotOverlays();
+        }
+
+        // The sidebar takes its own room on the right. On a small screen the furniture list makes way for it.
+        function showSlotPanel() {
+            if (window.innerWidth < 1100) toggleSpacesPanel(false);
             const panel = $('slot-editor-panel');
             panel.classList.remove('hidden');
             panel.scrollTop = 0;
-            renderSlotItemsList();
+        }
+
+        // Every spot in one piece of furniture, and how much is in each.
+        function showSpots(key) {
+            activeSlot = null;
+            $('slot-back').classList.add('hidden');
+            $('slot-editor-title').textContent = PRESETS[key].title;
+            $('slot-editor-parent').textContent = PRESETS[key].dims;
+            $('slot-form').classList.add('hidden');
+            $('slot-items-list').innerHTML = COMPARTMENTS[key].map(slot => {
+                const items = inSlot(slot.id);
+                return `<button type="button" class="item" onclick="openSlotEditor('${key}', '${slot.id}')"><span>${slot.label}<small>${items.length ? escapeHtml(items.slice(0, 3).map(x => x.name).join(', ')) + (items.length > 3 ? ` and ${items.length - 3} more` : '') : 'Empty'}</small></span>${items.length ? `<small>${items.length}</small>` : ''}${ic('right')}</button>`;
+            }).join('');
+            showSlotPanel();
             renderSlotOverlays();
+        }
+
+        function refreshSlotPanel() {
+            if (activeSlot) renderSlotItemsList();
+            else if (soloKey && COMPARTMENTS[soloKey] && !$('slot-editor-panel').classList.contains('hidden')) showSpots(soloKey);
+        }
+
+        // Clothes have no expiry date, and get their own quick adds.
+        function syncStuffForm() {
+            const cloth = CLOTH_KINDS.includes($('stuff-type-select').value);
+            $('stuff-dates').classList.toggle('hidden', cloth);
+            $('stuff-photo').classList.toggle('hidden', !cloth);
+            $('stuff-name-input').placeholder = cloth ? 'Cream knit top' : 'Lip tint';
+            $('stuff-quick-chips').innerHTML = QUICK_CHIPS.map((c, n) => CLOTH_KINDS.includes(c.type) === cloth ? `<button type="button" onclick="quickAddStuff(${n})">${ic('plus', 14)}${escapeHtml(c.name)}</button>` : '').join('');
         }
 
         function closeSlotEditor() {
@@ -1777,12 +1947,12 @@
         function renderSlotItemsList() {
             const list = $('slot-items-list');
             if (!list || !activeSlot) return;
-            const items = stuffData[activeSlot.slotId] || [];
+            const items = inSlot(activeSlot.slotId);
             if (items.length === 0) {
                 list.innerHTML = '<p>Nothing here yet.</p>';
                 return;
             }
-            list.innerHTML = items.map(it => `
+            list.innerHTML = items.map(it => it.cloth ? `<button type="button" class="item" onclick="openPiece(${arg(it.id)})"><span class="thumbs" style="flex:none">${thumb(it.cloth)}</span><span>${escapeHtml(it.name)}<small>${it.cloth.clean ? escapeHtml(it.cloth.category) : 'In the laundry'}</small></span>${ic('right')}</button>` : `
                 <div class="row">
                     <span><i class="dot" style="--c:${hexOr(it.color)}"></i><span>${escapeHtml(it.name)}${it.expiry ? `<small>${expirySay(it.expiry)}</small>` : ''}</span></span>
                     <input type="date" aria-label="When ${escapeHtml(it.name)} expires" value="${escapeHtml(it.expiry)}" onchange="updateStuffExpiry(${arg(activeSlot.slotId)}, ${arg(it.id)}, this.value)">
@@ -1806,40 +1976,40 @@
             const input = document.getElementById('stuff-name-input');
             const name = (input?.value || '').trim();
             if (!name) return;
-            const type = document.getElementById('stuff-type-select')?.value || 'misc';
-            const expiry = document.getElementById('stuff-expiry-input')?.value || '';
-            if (!stuffData[activeSlot.slotId]) stuffData[activeSlot.slotId] = [];
-            stuffData[activeSlot.slotId].push({
-                id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                name,
-                type,
-                color: selectedStuffColor,
-                expiry
-            });
+            putInSlot(name, $('stuff-type-select').value, selectedStuffColor, $('stuff-expiry-input').value);
             input.value = '';
             clearExpiryInput();
+        }
+
+        function quickAddStuff(n) {
+            const c = QUICK_CHIPS[n];
+            if (activeSlot && c) putInSlot(c.name, c.type, c.color);
+        }
+
+        // Clothes go to Wardrobe with this spot. Everything else stays in the room's own list.
+        function putInSlot(name, type, color, expiry = '') {
+            const { slotId } = activeSlot;
+            if (CLOTH_KINDS.includes(type)) {
+                const piece = newCloth(name, slotId, type, color);
+                hubData.wardrobe.unshift(piece);
+                saveHubData();
+                window.OrreryCloud?.syncWardrobePiece(piece);
+                renderActive();
+                showToast(`${name} is in Wardrobe too`, () => deletePieceQuietly(piece.id));
+                return;
+            }
+            (stuffData[slotId] = stuffData[slotId] || []).push({ id: newId('st'), name, type, color, expiry });
             saveStuff();
-            rebuildSlotMiniatures(activeSlot.slotId);
+            rebuildSlotMiniatures(slotId);
             renderSlotItemsList();
             renderSlotOverlays();
         }
 
-        function quickAddStuff(idx) {
-            if (!activeSlot) return;
-            const chip = QUICK_CHIPS[idx];
-            if (!chip) return;
-            if (!stuffData[activeSlot.slotId]) stuffData[activeSlot.slotId] = [];
-            stuffData[activeSlot.slotId].push({
-                id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                name: chip.name,
-                type: chip.type,
-                color: chip.color,
-                expiry: ''
-            });
-            saveStuff();
-            rebuildSlotMiniatures(activeSlot.slotId);
-            renderSlotItemsList();
-            renderSlotOverlays();
+        function deletePieceQuietly(id) {
+            hubData.wardrobe = hubData.wardrobe.filter(w => w.id !== id);
+            window.OrreryCloud?.deleteWardrobePieceCloud(id);
+            saveHubData();
+            renderActive();
         }
 
         function removeStuffFromSlot(slotId, itemId) {
@@ -1874,7 +2044,7 @@
         // Every thing inside the furniture, with where it is.
         function roomEntries() {
             return Object.entries(COMPARTMENTS).flatMap(([parentKey, slots]) => slots.flatMap(slot =>
-                (stuffData[slot.id] || []).map(it => ({ ...it, parentKey, slotId: slot.id, parentTitle: PRESETS[parentKey].title, slotLabel: slot.label }))));
+                inSlot(slot.id).map(it => ({ ...it, parentKey, slotId: slot.id, parentTitle: PRESETS[parentKey].title, slotLabel: slot.label }))));
         }
 
         function renderRoomItems() {
@@ -1937,8 +2107,9 @@
             const words = foldWord(q).split(/\s+/).filter(Boolean);
             if (!words.length) return [];
             const groups = [
-                ['My room', 'house', 'blue', roomEntries().map(e => ({ n: e.name, sub: `${e.parentTitle}, ${e.slotLabel}`, go: `jumpToSlotFromInventory(${arg(e.parentKey)}, ${arg(e.slotId)})` }))],
-                ['Wardrobe', 'hanger', 'red', hubData.wardrobe.map(w => ({ n: w.name, sub: [w.category, w.location, w.vibe].filter(Boolean).join(', '), go: `openPiece(${arg(w.id)})` }))],
+                ['My room', 'house', 'blue', roomEntries().filter(e => !e.cloth).map(e => ({ n: e.name, sub: `${e.parentTitle}, ${e.slotLabel}`, go: `jumpToSlotFromInventory(${arg(e.parentKey)}, ${arg(e.slotId)})` }))],
+                ['Wardrobe', 'hanger', 'red', hubData.wardrobe.map(w => ({ n: w.name, sub: [w.category, placeSay(w), w.vibe].filter(Boolean).join(', '), go: `openPiece(${arg(w.id)})` }))],
+                ['Outfits', 'heart', 'pink', hubData.outfits.map(o => ({ n: o.name, sub: (o.pieceNames || []).join(', '), go: `switchModule('outfits'); startOutfit(${arg(o.id)})` }))],
                 ['Pantry', 'food', 'green', hubData.pantry.map(p => ({ n: p.name, sub: [p.zone, p.stock].join(', '), go: `openEdit('pantry', ${arg(p.id)})` }))],
                 ['Beauty', 'star', 'purple', hubData.beauty.map(b => ({ n: b.name, sub: [b.category, b.notes].filter(Boolean).join(', '), go: `openEdit('beauty', ${arg(b.id)})` }))],
                 ['Medicine', 'pill', 'blue', hubData.medicine.map(m => ({ n: m.name, sub: [m.category, m.stock, m.notes].filter(Boolean).join(', '), go: `openEdit('medicine', ${arg(m.id)})` }))],
@@ -2066,7 +2237,7 @@
             $('home-wardrobe-pulse').innerHTML =
                 tile('green', "wardrobeView = 'clothes'; switchModule('wardrobe')", 'hanger', hubData.wardrobe.length - laundry, 'Clean') +
                 tile('blue', "wardrobeView = 'laundry'; switchModule('wardrobe')", 'wash', laundry, 'Laundry') +
-                tile('pink', "wardrobeView = 'outfits'; switchModule('wardrobe')", 'heart', hubData.outfits.length, 'Outfits');
+                tile('pink', "switchModule('outfits')", 'heart', hubData.outfits.length, 'Outfits');
 
             // Upkeep that is due, and the next trip. Each hides when there is none.
             const chores = upkeepDue(), next = tripsSorted().find(t => tripRank(t) === 0);
@@ -2177,6 +2348,7 @@
                 showToast('Storage full — try smaller photos');
             }
             syncHubBadges();
+            refreshRoom();
             window.OrreryCloud?.scheduleSync();
         }
 
@@ -2213,7 +2385,9 @@
         }
 
         const TABS = [['home', 'Home', 'sun', 'orange'], ['spaces', 'Spaces', 'house', 'blue'], ['wardrobe', 'Wardrobe', 'hanger', 'red'], ['pantry', 'Pantry', 'food', 'green'], ['beauty', 'Beauty', 'star', 'purple'], ['medicine', 'Medicine', 'pill', 'blue'], ['restock', 'Restock', 'buy', 'teal'], ['upkeep', 'Upkeep', 'habit', 'orange'], ['settings', 'Settings', 'sliders', 'pink']];
-        const RENDER = { home: () => renderHomeModule(), wardrobe: () => renderWardrobeModule(), pantry: () => renderPantryModule(), beauty: () => renderBeautyModule(), restock: () => renderRestockModule(), medicine: () => renderMedicineModule(), upkeep: () => renderUpkeepModule(), spaces: () => { renderFurnitureList(); syncRoomHead(); if (roomView === 'items') renderRoomItems(); } };
+        // Pages you reach from a button, and the tab each belongs to.
+        const PAGES = { outfits: 'wardrobe', packing: 'wardrobe' };
+        const RENDER = { outfits: () => renderOutfits(), packing: () => renderPackingPage(), home: () => renderHomeModule(), wardrobe: () => renderWardrobeModule(), pantry: () => renderPantryModule(), beauty: () => renderBeautyModule(), restock: () => renderRestockModule(), medicine: () => renderMedicineModule(), upkeep: () => renderUpkeepModule(), spaces: () => { renderFurnitureList(); syncRoomHead(); if (roomView === 'items') renderRoomItems(); } };
 
         // Draws the tab you are on again, after its data changed.
         function renderActive() {
@@ -2221,13 +2395,14 @@
         }
 
         function switchModule(mod) {
-            if (!TABS.some(t => t[0] === mod)) return;
+            const tab = PAGES[mod] || mod;
+            if (!TABS.some(t => t[0] === tab)) return;
             const moved = activeModule !== mod;
             activeModule = mod;
+            [...TABS.map(t => t[0]), ...Object.keys(PAGES)].forEach(m => $(m === 'spaces' ? 'spaces-view' : `module-${m}`).classList.toggle('hidden', m !== mod));
             TABS.forEach(([m]) => {
-                $(m === 'spaces' ? 'spaces-view' : `module-${m}`).classList.toggle('hidden', m !== mod);
                 const b = document.querySelector(`[data-module="${m}"]`);
-                if (m === mod) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+                if (m === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
             });
             if (moved) $('main').scrollTop = 0;
             if (mod === 'settings') openSettings();
@@ -2315,7 +2490,7 @@
         }
 
         // ============================================================
-        // PACKING, inside Wardrobe
+        // PACKING, opened from Wardrobe
         // ============================================================
         const PACK = [['Clothes', 'hanger', 'red'], ['Toiletries', 'star', 'purple'], ['Medicine', 'pill', 'blue'], ['Things', 'bag', 'green']];
         const BASICS = [['Underwear', 'Clothes'], ['Socks', 'Clothes'], ['Pajamas', 'Clothes'], ['Toothbrush', 'Toiletries'], ['Toothpaste', 'Toiletries'], ['ID', 'Things'], ['Wallet', 'Things'], ['Keys', 'Things'], ['Phone charger', 'Things'], ['Water bottle', 'Things']];
@@ -2329,12 +2504,18 @@
 
         function openTrip(id) {
             tripOpen = id;
-            wardrobeView = 'packing';
-            switchModule('wardrobe');
+            switchModule('packing');
             $('main').scrollTop = 0;
         }
 
         const tripRow = t => `<button type="button" class="item" onclick="openTrip(${arg(t.id)})"><span>${escapeHtml(t.name)}<small>${tripSay(t)}</small></span><small>${packedOf(t)}</small>${ic('right')}</button>`;
+
+        function renderPackingPage() {
+            const typed = $('pack-name')?.value || '';
+            $('packing').innerHTML = renderPacking();
+            if ($('pack-name')) $('pack-name').value = typed;
+            $('packing-stats').textContent = plural(hubData.trips.length, 'trip');
+        }
 
         function renderPacking() {
             const t = trip();
@@ -2349,7 +2530,7 @@
                     <button type="button" class="help" onclick="unpackItem(${arg(i.id)})" title="Take off the list" aria-label="Take ${escapeHtml(i.name)} off the list">${ic('x', 18)}</button></div>`;
             };
             return `<div class="stack" style="gap:20px">
-                <div><button type="button" class="link" onclick="tripOpen = null; renderWardrobeModule()">All trips</button>
+                <div><button type="button" class="link" onclick="tripOpen = null; renderActive()">All trips</button>
                 <div class="between"><div><h2>${escapeHtml(t.name)}</h2><small>${tripSay(t)}</small></div><button type="button" class="help" onclick="openEdit('trips', ${arg(t.id)})" title="Edit" aria-label="Edit ${escapeHtml(t.name)}">${ic('pencil')}</button></div></div>
                 <form class="add" onsubmit="addPackLine(event)"><input id="pack-name" required autocomplete="off" aria-label="Something to pack" placeholder="Umbrella"><button class="line" title="Add" aria-label="Add">${ic('plus')}</button></form>
                 <div class="chips"><button type="button" onclick="openPicker()">${ic('hanger', 17)}From my things</button><button type="button" onclick="addBasics()">${ic('list', 17)}Add the basics</button></div>
@@ -2489,7 +2670,17 @@
         // ============================================================
         let wardrobeView = 'clothes', editingPiece = null, keptPhoto = '', keptCutout = false;
 
-        function openPiece(id = null, name = '') {
+        function fillSpots(slot = '') {
+            const key = $('w-furniture').value, other = key === 'else';
+            $('w-slot-wrap').classList.toggle('hidden', other);
+            $('w-else-wrap').classList.toggle('hidden', !other);
+            $('w-slot').required = !other;
+            $('w-slot').disabled = !key || other;
+            $('w-slot').innerHTML = `<option value="">${key ? 'Pick a spot' : 'Furniture first'}</option>` + (COMPARTMENTS[key] || []).map(x => `<option value="${x.id}">${x.label}</option>`).join('');
+            $('w-slot').value = slot;
+        }
+
+        function openPiece(id = null, name = '', slot = '') {
             const w = id && hubData.wardrobe.find(x => x.id === id);
             if (id && !w) return;
             editingPiece = w ? id : null;
@@ -2500,7 +2691,12 @@
             $('piece-title').textContent = w ? 'Edit piece' : 'New piece';
             $('w-name').value = w?.name || name;
             $('w-category').value = w?.category || (wardrobeFilter !== 'All' ? wardrobeFilter : 'Tops');
-            $('w-location').value = w?.location || '';
+            const at = slot ? { key: SPOTS[slot].key, slot } : w ? placeOf(w) : { key: '', slot: '' };
+            $('w-furniture').innerHTML = '<option value="">Pick furniture</option>' + Object.keys(COMPARTMENTS).map(k => `<option value="${k}">${escapeHtml(PRESETS[k].title.replace('IKEA ', ''))}</option>`).join('') + '<option value="else">Somewhere else</option>';
+            $('w-furniture').value = at.key || (w?.location ? 'else' : '');
+            fillSpots(at.slot);
+            $('w-location').value = at.key ? '' : w?.location || '';
+            $('w-show').classList.toggle('hidden', !w || !at.slot);
             $('w-vibe').value = w?.vibe || '';
             $('w-delete').classList.toggle('hidden', !w);
             $('w-photo-label').textContent = keptPhoto ? 'Change the photo' : 'Choose a photo';
@@ -2803,7 +2999,8 @@
             const fields = {
                 name,
                 category: $('w-category').value,
-                location: $('w-location').value.trim() || 'BRIMNES Wardrobe',
+                slot: $('w-slot').value,
+                location: $('w-slot').value ? spotSay($('w-slot').value) : $('w-location').value.trim(),
                 vibe: $('w-vibe').value.trim(),
                 photo,
                 isCutout: pendingWardrobePhoto ? /^data:image\/(webp|png)/.test(photo) : keptCutout
@@ -2835,30 +3032,77 @@
             removeWithUndo('wardrobe', id, w => `Deleted ${w.name}`, w => window.OrreryCloud?.syncWardrobePiece(w));
         }
 
+        // ============================================================
+        // OUTFITS, a page of its own. outfitOpen is null for the list, 'new', or the id being changed.
+        // ============================================================
+        let outfitOpen = null, outfitFilter = 'All';
+
+        function startOutfit(id = 'new') {
+            const o = hubData.outfits.find(x => x.id === id);
+            outfitOpen = o ? id : 'new';
+            outfitFilter = 'All';
+            outfitPickIds = (o?.pieceIds || []).filter(x => hubData.wardrobe.some(w => w.id === x));
+            $('outfit-name').value = o?.name || '';
+            renderOutfits();
+            $('main').scrollTop = 0;
+        }
+
+        function closeOutfit() {
+            outfitOpen = null;
+            outfitPickIds = [];
+            renderOutfits();
+            $('main').scrollTop = 0;
+        }
+
         function toggleOutfitPick(id) {
-            if (outfitPickIds.includes(id)) outfitPickIds = outfitPickIds.filter(x => x !== id);
-            else outfitPickIds.push(id);
-            renderWardrobeModule();
+            outfitPickIds = outfitPickIds.includes(id) ? outfitPickIds.filter(x => x !== id) : [...outfitPickIds, id];
+            renderOutfits();
         }
 
-        function clearOutfitPick() {
-            outfitPickIds = [];
-            renderWardrobeModule();
-        }
-
-        function saveCurrentOutfit() {
-            const pieces = hubData.wardrobe.filter(w => outfitPickIds.includes(w.id));
-            if (pieces.length === 0) return;
-            hubData.outfits.unshift({
-                id: newId('out'),
-                name: `Outfit #${hubData.outfits.length + 1}`,
-                pieceIds: pieces.map(p => p.id),
-                pieceNames: pieces.map(p => p.name)
-            });
-            outfitPickIds = [];
+        function saveOutfit(e) {
+            e?.preventDefault();
+            const pieces = outfitPickIds.map(id => hubData.wardrobe.find(w => w.id === id)).filter(Boolean);
+            if (!pieces.length) { showToast('Tap the pieces that go together first'); return; }
+            const was = hubData.outfits.find(o => o.id === outfitOpen);
+            const fields = { name: $('outfit-name').value.trim() || was?.name || `Outfit #${hubData.outfits.length + 1}`, pieceIds: pieces.map(p => p.id), pieceNames: pieces.map(p => p.name) };
+            if (was) Object.assign(was, fields);
+            else hubData.outfits.unshift({ id: newId('out'), ...fields });
             saveHubData();
-            setWardrobeView('outfits');
-            showToast('Saved to your outfits');
+            closeOutfit();
+            showToast(`Saved ${fields.name}`);
+        }
+
+        const clothPic = (w, on = false) => {
+            const cut = w.isCutout || /^data:image\/(webp|png)/.test(w.photo || '');
+            return `<span class="shot ${cut ? 'cut' : ''}" style="--c:${w.photo ? 'var(--soft)' : hexOr(w.color)}">${isPhoto(w.photo) ? `<img src="${escapeHtml(w.photo)}" alt="">` : ic('hanger', 40)}${on ? `<em>${ic('check', 17)}</em>` : ''}</span>`;
+        };
+
+        function renderOutfits() {
+            const all = hubData.wardrobe, making = outfitOpen !== null;
+            $('outfit-back').textContent = making ? 'All outfits' : 'Wardrobe';
+            $('outfit-back').setAttribute('onclick', making ? 'closeOutfit()' : "switchModule('wardrobe')");
+            $('outfit-title').textContent = !making ? 'Outfits' : outfitOpen === 'new' ? 'New outfit' : 'Edit outfit';
+            $('outfit-new').classList.toggle('hidden', making);
+            $('outfit-stats').textContent = making ? 'Tap the pieces that go together' : `${plural(hubData.outfits.length, 'outfit')} saved`;
+            $('outfit-list').classList.toggle('hidden', making);
+            $('outfit-form').classList.toggle('hidden', !making);
+            $('outfit-bar').classList.toggle('hidden', !making || !outfitPickIds.length);
+            if (!making) {
+                $('outfit-list').innerHTML = hubData.outfits.map(o => {
+                    const pieces = (o.pieceIds || []).map(id => all.find(w => w.id === id)).filter(Boolean), wash = pieces.filter(w => !w.clean).length;
+                    return `<div class="outfit"><div class="between"><b style="overflow-wrap:anywhere">${escapeHtml(o.name)}</b><div class="arrows"><button type="button" onclick="startOutfit(${arg(o.id)})" title="Edit" aria-label="Edit ${escapeHtml(o.name)}">${ic('pencil', 18)}</button><button type="button" onclick="deleteSavedOutfit(${arg(o.id)})" title="Delete" aria-label="Delete ${escapeHtml(o.name)}">${ic('bin', 18)}</button></div></div>
+                        ${pieces.length ? `<div class="thumbs">${pieces.map(thumb).join('')}</div>` : ''}<small>${escapeHtml((o.pieceNames || []).join(', '))}</small>${wash ? `<small class="soon">${wash} in the laundry</small>` : ''}</div>`;
+                }).join('') || '<p style="grid-column:1/-1">No outfits yet. Press Outfit to put some clothes together.</p>';
+                return;
+            }
+            const cats = CLOTHES.filter(c => all.some(w => w.category === c));
+            $('outfit-cats').innerHTML = ['All', ...cats].map(c => `<button type="button" aria-pressed="${outfitFilter === c}" onclick="outfitFilter = '${c}'; renderOutfits()">${c}</button>`).join('');
+            $('outfit-grid').innerHTML = all.filter(w => outfitFilter === 'All' || w.category === outfitFilter).map(w => {
+                const on = outfitPickIds.includes(w.id);
+                return `<div class="cloth ${on ? 'on' : ''}"><button type="button" aria-pressed="${on}" onclick="toggleOutfitPick(${arg(w.id)})">${clothPic(w, on)}<span class="what">${escapeHtml(w.name)}<small>${w.clean ? escapeHtml(w.category) : 'In the laundry'}</small></span></button></div>`;
+            }).join('') || '<p style="grid-column:1/-1">Add some clothes in Wardrobe first.</p>';
+            const picked = outfitPickIds.map(id => all.find(w => w.id === id)).filter(Boolean);
+            $('outfit-bar').innerHTML = `<div class="thumbs">${picked.map(thumb).join('')}</div><div class="between"><small>${plural(picked.length, 'piece')}</small><div class="chips"><button type="button" onclick="outfitPickIds = []; renderOutfits()">Clear</button><button type="button" aria-pressed="true" onclick="saveOutfit()">Save outfit</button></div></div>`;
         }
 
         function setWardrobeView(v) {
@@ -2880,48 +3124,23 @@
         const thumb = w => `<span style="--c:${w.photo ? 'var(--soft)' : hexOr(w.color)}" title="${escapeHtml(w.name)}">${isPhoto(w.photo) ? `<img src="${escapeHtml(w.photo)}" alt="${escapeHtml(w.name)}">` : ic('hanger', 24)}</span>`;
 
         function renderWardrobeModule() {
-            const all = hubData.wardrobe, dirty = all.filter(w => !w.clean), outfits = wardrobeView === 'outfits', packing = wardrobeView === 'packing';
-            $('wardrobe-views').innerHTML = viewTabs([['clothes', 'Clothes', 'hanger', 'red'], ['laundry', 'Laundry', 'wash', 'blue'], ['outfits', 'Outfits', 'heart', 'pink'], ['packing', 'Packing', 'plane', 'teal']], wardrobeView, 'setWardrobeView');
-            $('wardrobe-add').innerHTML = ic('plus') + (packing ? 'Trip' : 'Piece');
-            $('wardrobe-add').setAttribute('onclick', packing ? "openEdit('trips')" : 'openPiece()');
-            $('packing').classList.toggle('hidden', !packing);
-            const typed = $('pack-name')?.value || '';
-            $('packing').innerHTML = packing ? renderPacking() : '';
-            if ($('pack-name')) $('pack-name').value = typed;
-            $('wardrobe-stats').textContent = packing ? plural(hubData.trips.length, 'trip') : outfits ? plural(hubData.outfits.length, 'outfit') + ' saved' : `${plural(all.length, 'piece')}, ${dirty.length} in the laundry`;
+            const all = hubData.wardrobe, dirty = all.filter(w => !w.clean), old = oldRoomClothes().length;
+            $('wardrobe-views').innerHTML = viewTabs([['clothes', 'Clothes', 'hanger', 'red'], ['laundry', 'Laundry', 'wash', 'blue']], wardrobeView, 'setWardrobeView');
+            $('wardrobe-stats').textContent = `${plural(all.length, 'piece')}, ${dirty.length} in the laundry`;
+            $('wardrobe-old').classList.toggle('hidden', !old);
+            $('wardrobe-old').innerHTML = old ? `<p>${old === 1 ? '1 piece of clothing in your furniture is' : `${old} clothes in your furniture are`} not in Wardrobe yet.</p><button type="button" class="line" onclick="joinRoomClothes()">${ic('plus')}Add to Wardrobe</button>` : '';
 
             const base = wardrobeView === 'laundry' ? dirty : all;
             const cats = CLOTHES.filter(c => base.some(w => w.category === c));
             if (wardrobeFilter !== 'All' && !cats.includes(wardrobeFilter)) wardrobeFilter = 'All';
-            $('wardrobe-cat-filters').classList.toggle('hidden', outfits || packing || cats.length < 2);
+            $('wardrobe-cat-filters').classList.toggle('hidden', cats.length < 2);
             $('wardrobe-cat-filters').innerHTML = ['All', ...cats].map(c => `<button type="button" aria-pressed="${wardrobeFilter === c}" onclick="setWardrobeFilter('${c}')">${c}<small>${c === 'All' ? base.length : base.filter(w => w.category === c).length}</small></button>`).join('');
 
-            const list = wardrobeFilter === 'All' ? base : base.filter(w => w.category === wardrobeFilter);
-            $('wardrobe-grid').classList.toggle('hidden', outfits || packing);
-            $('wardrobe-grid').innerHTML = list.map(w => {
-                const on = outfitPickIds.includes(w.id), cut = w.isCutout || /^data:image\/(webp|png)/.test(w.photo || '');
-                return `<div class="cloth ${on ? 'on' : ''}">
-                    <button type="button" aria-pressed="${on}" onclick="toggleOutfitPick(${arg(w.id)})" title="Pick for an outfit">
-                        <span class="shot ${cut ? 'cut' : ''}" style="--c:${w.photo ? 'var(--soft)' : hexOr(w.color)}">${isPhoto(w.photo) ? `<img src="${escapeHtml(w.photo)}" alt="">` : ic('hanger', 40)}${on ? `<em>${ic('check', 17)}</em>` : ''}</span>
-                        <span class="what">${escapeHtml(w.name)}<small>${escapeHtml([w.vibe, w.location].filter(Boolean).join(', '))}</small></span>
-                    </button>
-                    <div class="feet">
-                        <button type="button" class="${w.clean ? 'h-green' : 'h-blue'}" onclick="toggleWardrobeClean(${arg(w.id)})" title="${w.clean ? 'Move to the laundry' : 'Mark as clean'}">${ic(w.clean ? 'check' : 'wash', 17)}${w.clean ? 'Clean' : 'Laundry'}</button>
-                        <button type="button" class="help" onclick="openPiece(${arg(w.id)})" title="Edit" aria-label="Edit ${escapeHtml(w.name)}">${ic('pencil', 18)}</button>
-                    </div>
-                </div>`;
-            }).join('') || `<p style="grid-column:1/-1">${wardrobeView === 'laundry' ? 'Nothing is in the laundry.' : 'No clothes yet. Add one with a photo and its background comes off by itself.'}</p>`;
-
-            $('wardrobe-lookbook-grid').classList.toggle('hidden', !outfits);
-            $('wardrobe-lookbook-grid').innerHTML = hubData.outfits.map(o => {
-                const pieces = (o.pieceIds || []).map(id => all.find(w => w.id === id)).filter(Boolean);
-                return `<div class="outfit"><div class="between"><b>${escapeHtml(o.name)}</b><button type="button" class="help" onclick="deleteSavedOutfit(${arg(o.id)})" title="Delete" aria-label="Delete ${escapeHtml(o.name)}">${ic('bin')}</button></div>
-                    ${pieces.length ? `<div class="thumbs">${pieces.map(thumb).join('')}</div>` : ''}<small>${escapeHtml((o.pieceNames || []).join(', '))}</small></div>`;
-            }).join('') || '<p>No outfits yet. In Clothes, tap the pieces that go together and save them.</p>';
-
-            const picked = all.filter(w => outfitPickIds.includes(w.id)), bar = $('wardrobe-outfit-bar');
-            bar.classList.toggle('hidden', outfits || packing || !picked.length);
-            bar.innerHTML = `<div class="thumbs">${picked.map(thumb).join('')}</div><div class="between"><small>${plural(picked.length, 'piece')} picked</small><div class="chips"><button type="button" onclick="clearOutfitPick()">Clear</button><button type="button" aria-pressed="true" onclick="saveCurrentOutfit()">Save outfit</button></div></div>`;
+            $('wardrobe-grid').innerHTML = base.filter(w => wardrobeFilter === 'All' || w.category === wardrobeFilter).map(w => `<div class="cloth">
+                    <button type="button" onclick="openPiece(${arg(w.id)})" title="Edit">${clothPic(w)}<span class="what">${escapeHtml(w.name)}<small>${escapeHtml([w.vibe, placeSay(w)].filter(Boolean).join(', '))}</small></span></button>
+                    <div class="feet"><button type="button" class="${w.clean ? 'h-green' : 'h-blue'}" onclick="toggleWardrobeClean(${arg(w.id)})" title="${w.clean ? 'Move to the laundry' : 'Mark as clean'}">${ic(w.clean ? 'check' : 'wash', 17)}${w.clean ? 'Clean' : 'Laundry'}</button>
+                    ${placeOf(w).slot ? `<button type="button" class="help" onclick="jumpToSlotFromInventory(${arg(placeOf(w).key)}, ${arg(placeOf(w).slot)})" title="See it in the room" aria-label="See ${escapeHtml(w.name)} in the room">${ic('house', 18)}</button>` : ''}</div>
+                </div>`).join('') || `<p style="grid-column:1/-1">${wardrobeView === 'laundry' ? 'Nothing is in the laundry.' : 'No clothes yet. Add one with a photo and its background comes off by itself.'}</p>`;
         }
 
         // --- PANTRY MODULE ---
@@ -3303,6 +3522,10 @@
             switchModule('home');
             updateOrbitClock();
             setInterval(updateOrbitClock, 30000);
+            $('version-now').textContent = `Version ${VERSION}`;
+            setTimeout(checkNewer, 4000);
+            setInterval(checkNewer, 36e5);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNewer(); });
 
             animate();
         }
@@ -3342,7 +3565,7 @@
 
         // On a phone, swipe sideways to go to the next view, like in Orbit.
         const SWIPES = {
-            wardrobe: [() => ['clothes', 'laundry', 'outfits', 'packing'], () => wardrobeView, v => setWardrobeView(v)],
+            wardrobe: [() => ['clothes', 'laundry'], () => wardrobeView, v => setWardrobeView(v)],
             pantry: [() => ['All', ...ZONES.map(z => z[0])], () => pantryFilter, v => setPantryFilter(v)],
             beauty: [() => ['All', ...BEAUTY.map(z => z[0])], () => beautyView, v => setBeautyView(v)],
             medicine: [() => ['All', ...MEDS.map(z => z[0])], () => medicineView, v => setMedicineView(v)],
@@ -3392,7 +3615,7 @@
                 stuffData = data.stuff;
                 try { localStorage.setItem(STUFF_STORAGE_KEY, JSON.stringify(stuffData)); } catch (e) {}
                 Object.keys(slotGroups).forEach(sid => rebuildSlotMiniatures(sid));
-                if (activeSlot) renderSlotItemsList();
+                refreshSlotPanel();
                 renderSlotOverlays();
             }
             if (data.hub && typeof data.hub === 'object') {
@@ -3405,6 +3628,7 @@
                 if (Array.isArray(data.hub.restock)) hubData.restock = data.hub.restock;
                 if (Array.isArray(data.hub.wardrobe)) hubData.wardrobe = data.hub.wardrobe;
                 try { localStorage.setItem(ORRERY_HUB_KEY, JSON.stringify(hubData)); } catch (e) {}
+                refreshRoom();
             }
             syncHubBadges();
             renderActive();
@@ -3454,6 +3678,7 @@
             setWardrobeFromCloud: (pieces) => {
                 hubData.wardrobe = pieces;
                 try { localStorage.setItem(ORRERY_HUB_KEY, JSON.stringify(hubData)); } catch (e) {}
+                refreshRoom();
                 syncHubBadges();
                 renderActive();
             },
@@ -3708,6 +3933,7 @@
         }
 
         window.OrreryCloud = {
+            flush: () => { clearTimeout(syncTimer); return pushMainState(); },
             scheduleSync,
             syncWardrobePiece,
             deleteWardrobePieceCloud,
