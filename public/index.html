@@ -195,10 +195,10 @@
         [data-sync=synced] .sync span { display: none }
 
         /* Home */
-        .daycard { background: var(--day); border-radius: 8px; padding: 14px 14px 8px }
-        .briefline { width: 100%; display: flex; align-items: flex-start; gap: 12px; text-align: left; padding: 8px 0; min-height: 40px; font-weight: 400; border-radius: 0 }
-        .briefline span { flex: 1; overflow-wrap: anywhere }
-        .briefline svg { margin-top: 2px }
+        .daycard { background: var(--day); border-radius: 8px; padding: 6px 14px 10px }
+        .daycard .item { border-color: color-mix(in srgb, var(--ink) 14%, transparent) }
+        .daycard .item:hover { background: color-mix(in srgb, var(--ink) 5%, transparent) }
+        .daycard .item:last-child { border-bottom: 0 }
         .count .countleft { flex: none; width: 88px; display: grid; justify-items: center; text-align: center; line-height: 1.15 }
         .countleft b { font-size: 20px }
         .count.first .countleft b { font-size: 30px }
@@ -409,11 +409,7 @@
                 <div class="cols">
                     <div class="col">
                         <div class="daycard">
-                            <div class="name hue h-orange"><svg width="20" height="20" aria-hidden="true"><use href="#i-sun"/></svg>Your home</div>
-                            <div id="home-summary-bullets"></div>
-                        </div>
-                        <div class="block">
-                            <div class="between"><div class="name hue h-orange"><svg width="20" height="20" aria-hidden="true"><use href="#i-hourglass"/></svg>Expiring soon</div><button type="button" class="line" onclick="openEdit('pantry')" title="Add food with a date" aria-label="Add food with a date"><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+                            <div class="between"><div class="name hue h-orange"><svg width="20" height="20" aria-hidden="true"><use href="#i-hourglass"/></svg>About to expire</div><div class="arrows"><button type="button" onclick="openEdit('pantry')" title="Add food with a date" aria-label="Add food with a date"><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
                             <div id="home-expiry-countdown"></div>
                         </div>
                         <div class="block">
@@ -1989,30 +1985,17 @@
         function renderHomeModule() {
             updateOrbitClock();
             const expiring = getAllExpiringEntries();
-            const dated = expiring.map(e => getExpiryInfo(e.expiry)).filter(Boolean);
-            const gone = dated.filter(i => i.days < 0).length, soonAll = dated.filter(i => i.days >= 0 && i.days <= 60).length;
-            const room = roomEntries().length;
+            // Only what is still good and runs out within 60 days. Expired things are under the bell.
+            const soonList = expiring.map(e => ({ ...e, info: getExpiryInfo(e.expiry) })).filter(e => e.info?.status === 'soon');
             const laundry = hubData.wardrobe.filter(w => !w.clean).length;
-            const low = hubData.pantry.filter(p => p.stock !== 'Full').length;
             const left = hubData.restock.filter(r => !r.done);
 
-            const brief = (icon, hue, go, text) => `<button type="button" class="briefline hue h-${hue}" onclick="${go}">${ic(icon)}<span>${text}</span></button>`;
-            $('home-summary-bullets').innerHTML =
-                brief('box', 'teal', "switchModule('spaces'); setRoomView('items')", `${plural(room, 'thing')} in your room.`) +
-                brief('hanger', 'red', "switchModule('wardrobe')", `${plural(hubData.wardrobe.length, 'piece')} of clothing${laundry ? `, ${laundry} in the laundry` : ''}.`) +
-                brief('food', 'green', "switchModule('pantry')", `${hubData.pantry.length} in the pantry${low ? `, ${low} running out` : ''}.`) +
-                brief('hourglass', 'orange', 'openUrgent()', [gone && `${gone} expired`, soonAll && `${soonAll} to use in the next 60 days`].filter(Boolean).join(', ') + (gone || soonAll ? '.' : 'Nothing expires soon.'));
-
-            $('home-expiry-countdown').innerHTML = expiring.length ? expiring.slice(0, 4).map((it, n) => {
-                const i = getExpiryInfo(it.expiry);
-                if (!i) return '';
-                const d = Math.abs(i.days);
-                return `<button type="button" class="item count ${n ? '' : 'first'}" onclick="${it.action}">
-                    <span class="countleft" style="flex:none"><b class="${i.cls === 'late' ? 'late' : ''}">${d}</b><small>${d === 1 ? 'day' : 'days'}${i.days < 0 ? ' ago' : ''}</small></span>
-                    <span>${escapeHtml(it.name)}<small>${i.date}, ${escapeHtml(it.where)}</small></span>
-                </button>`;
-            }).join('') + (expiring.length > 4 ? `<button type="button" class="link" onclick="openUrgent(); urgentAll = true; renderUrgent()">Show all ${expiring.length}</button>` : '')
-                : '<p>No dates yet. Add one to food, beauty or something in your room.</p>';
+            $('home-expiry-countdown').innerHTML = (soonList.slice(0, 5).map((it, n) => `
+                <button type="button" class="item count ${n ? '' : 'first'}" onclick="${it.action}">
+                    <span class="countleft" style="flex:none"><b class="${it.info.cls === 'late' ? 'late' : ''}">${it.info.days}</b><small>${it.info.days === 1 ? 'day' : 'days'}</small></span>
+                    <span>${escapeHtml(it.name)}<small>${it.info.date}, ${escapeHtml(it.where)}</small></span>
+                </button>`).join('') || '<p>Nothing expires in the next 60 days.</p>')
+                + (expiring.length > Math.min(soonList.length, 5) ? `<button type="button" class="link" onclick="openUrgent(); urgentAll = true; renderUrgent()">Show all ${expiring.length} dates</button>` : '');
 
             const list = onlyLeft ? left : hubData.restock.slice().sort((a, b) => a.done - b.done);
             $('home-restock-list').innerHTML = list.length
