@@ -239,8 +239,6 @@
         .piece.is-hidden .item > span { opacity: .55; text-decoration: line-through }
         .piece .help svg { color: var(--dim) }
         #slot-items-list .row { padding: 6px 0 }
-        #slot-items-list .row > span { flex: 1; display: flex; align-items: center; gap: 9px; overflow-wrap: anywhere }
-        #slot-items-list .row input { width: 142px; flex: none; font-size: 13px; min-height: 40px; padding: 0 8px }
         .swatches { display: flex; flex-wrap: wrap; gap: 8px }
         .swatches button { width: 34px; min-height: 34px; border-radius: 50% }
         .swatches [aria-pressed=true] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink) }
@@ -248,6 +246,9 @@
 
         /* Wardrobe */
         .closet { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px }
+        .tag { display: inline-block; font-style: normal; font-size: 12px; line-height: 1.3; padding: 2px 7px; margin-left: 7px; border-radius: 5px; color: var(--ink); background: color-mix(in srgb, var(--h, var(--dim)) 18%, var(--bg)); white-space: nowrap }
+        .done .tag { text-decoration: none }
+        small.memo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: pre-line }
         .closet.wider { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) }
         .cloth { border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column }
         .cloth.on { border-color: var(--hot); box-shadow: 0 0 0 1px var(--hot) }
@@ -733,6 +734,7 @@
                 <label class="field hidden" id="w-else-wrap">Where<input id="w-location" type="text" autocomplete="off" placeholder="Suitcase"></label>
             </div>
             <button type="button" class="link hidden" id="w-show" onclick="const { key, slot } = placeOf(hubData.wardrobe.find(w => w.id === editingPiece)); leaveTo(() => jumpToSlotFromInventory(key, slot))">See it in the room</button>
+            <label class="field">Notes<textarea id="w-memo" rows="2" placeholder="Hand wash, size runs small"></textarea></label>
             <div class="field">Photo
                 <button type="button" class="line full" onclick="document.getElementById('w-photo').click()"><svg width="20" height="20" aria-hidden="true"><use href="#i-camera"/></svg><span id="w-photo-label">Choose a photo</span></button>
                 <input id="w-photo" type="file" accept="image/*" class="hidden" onchange="handleWardrobePhotoUpload(event)">
@@ -1954,8 +1956,7 @@
             }
             list.innerHTML = items.map(it => it.cloth ? `<button type="button" class="item" onclick="openPiece(${arg(it.id)})"><span class="thumbs" style="flex:none">${thumb(it.cloth)}</span><span>${escapeHtml(it.name)}<small>${it.cloth.clean ? escapeHtml(it.cloth.category) : 'In the laundry'}</small></span>${ic('right')}</button>` : `
                 <div class="row">
-                    <span><i class="dot" style="--c:${hexOr(it.color)}"></i><span>${escapeHtml(it.name)}${it.expiry ? `<small>${expirySay(it.expiry)}</small>` : ''}</span></span>
-                    <input type="date" aria-label="When ${escapeHtml(it.name)} expires" value="${escapeHtml(it.expiry)}" onchange="updateStuffExpiry(${arg(activeSlot.slotId)}, ${arg(it.id)}, this.value)">
+                    <button type="button" class="item" onclick="openEdit('stuff', ${arg(it.id)})" title="Edit"><i class="dot" style="--c:${hexOr(it.color)}"></i><span>${escapeHtml(it.name)}${buyTag(it)}${it.expiry ? `<small>${expirySay(it.expiry)}</small>` : ''}${memoLine(it)}</span></button>
                     <button type="button" class="help" onclick="removeStuffFromSlot(${arg(activeSlot.slotId)}, ${arg(it.id)})" title="Delete" aria-label="Delete ${escapeHtml(it.name)}">${ic('bin')}</button>
                 </div>`).join('');
         }
@@ -2030,14 +2031,6 @@
             });
         }
 
-        function updateStuffExpiry(slotId, itemId, newDate) {
-            const it = (stuffData[slotId] || []).find(i => i.id === itemId);
-            if (!it) return;
-            it.expiry = newDate || '';
-            saveStuff();
-            renderSlotItemsList();
-        }
-
         // ============================================================
         // ALL MY STUFF / EXPIRY DRAWER
         // ============================================================
@@ -2086,7 +2079,7 @@
 
         function renderUrgent() {
             const all = getAllExpiringEntries().map(e => ({ ...e, info: getExpiryInfo(e.expiry) })).filter(e => e.info);
-            const low = ['pantry', 'medicine'].flatMap(kind => hubData[kind].filter(p => p.stock !== 'Full').map(p => ({ ...p, kind, at: p.zone || p.category })));
+            const low = ['pantry', 'medicine'].flatMap(kind => hubData[kind].filter(p => p.stock !== 'Full' && !notAgain(p)).map(p => ({ ...p, kind, at: p.zone || p.category }))).sort(byNeed);
             const chores = upkeepDue();
             const later = all.filter(e => e.info.days > 30);
             const group = (title, icon, hue, list, more = '') => list.length || more ? `<div class="group"><h3 class="hue h-${hue}">${ic(icon)}${title}<small>${list.length}</small></h3>${list.map(e => `<button type="button" class="item" onclick="leaveTo(() => { ${e.action} })"><span>${escapeHtml(e.name)}<small>${escapeHtml(e.where)}</small></span><small class="${e.info.cls}">${e.info.label}</small></button>`).join('')}${more}</div>` : '';
@@ -2094,7 +2087,7 @@
                 group('Expired', 'flag', 'red', all.filter(e => e.info.days < 0)) +
                 group('Next 30 days', 'hourglass', 'orange', all.filter(e => e.info.days >= 0 && e.info.days <= 30)) +
                 (chores.length ? `<div class="group"><h3 class="hue h-orange">${ic('habit')}Home upkeep<small>${chores.length}</small></h3>${chores.map(upkeepRow).join('')}</div>` : '') +
-                (low.length ? `<div class="group"><h3 class="hue h-green">${ic('buy')}Running out<small>${low.length}</small></h3>${low.map(p => `<div class="row"><button type="button" class="item" onclick="leaveTo(() => openEdit('${p.kind}', ${arg(p.id)}))"><span>${escapeHtml(p.name)}<small>${escapeHtml(p.at)}, ${p.stock === 'Out' ? 'out' : 'low'}</small></span></button><button type="button" class="soft" onclick="restockFrom('${p.kind}', ${arg(p.id)})">${ic('buy', 17)}Restock</button></div>`).join('')}</div>` : '') +
+                (low.length ? `<div class="group"><h3 class="hue h-green">${ic('buy')}Running out<small>${low.length}</small></h3>${low.map(p => `<div class="row"><button type="button" class="item" onclick="leaveTo(() => openEdit('${p.kind}', ${arg(p.id)}))"><span>${escapeHtml(p.name)}${buyTag(p)}<small>${escapeHtml(p.at)}, ${p.stock === 'Out' ? 'out' : 'low'}</small></span></button><button type="button" class="soft" onclick="restockFrom('${p.kind}', ${arg(p.id)})">${ic('buy', 17)}Restock</button></div>`).join('')}</div>` : '') +
                 (urgentAll ? group('Later', 'month', 'blue', later) : later.length ? `<button type="button" class="link" onclick="urgentAll = true; renderUrgent()">Show ${later.length} later</button>` : '')
             ) || '<p>Nothing is urgent. Expiry dates, things running out and upkeep that is due show up here.</p>';
         }
@@ -2106,16 +2099,17 @@
         function findAll(q) {
             const words = foldWord(q).split(/\s+/).filter(Boolean);
             if (!words.length) return [];
+            const subOf = (x, ...parts) => [...parts, mustBuy(x) && 'must buy', notAgain(x) && 'not anymore', x.memo].filter(Boolean).join(', ');
             const groups = [
-                ['My room', 'house', 'blue', roomEntries().filter(e => !e.cloth).map(e => ({ n: e.name, sub: `${e.parentTitle}, ${e.slotLabel}`, go: `jumpToSlotFromInventory(${arg(e.parentKey)}, ${arg(e.slotId)})` }))],
-                ['Wardrobe', 'hanger', 'red', hubData.wardrobe.map(w => ({ n: w.name, sub: [w.category, placeSay(w), w.vibe].filter(Boolean).join(', '), go: `openPiece(${arg(w.id)})` }))],
+                ['My room', 'house', 'blue', roomEntries().filter(e => !e.cloth).map(e => ({ n: e.name, sub: subOf(e, e.parentTitle, e.slotLabel), go: `jumpToSlotFromInventory(${arg(e.parentKey)}, ${arg(e.slotId)})` }))],
+                ['Wardrobe', 'hanger', 'red', hubData.wardrobe.map(w => ({ n: w.name, sub: subOf(w, w.category, placeSay(w), w.vibe), go: `openPiece(${arg(w.id)})` }))],
                 ['Outfits', 'heart', 'pink', hubData.outfits.map(o => ({ n: o.name, sub: (o.pieceNames || []).join(', '), go: `switchModule('outfits'); startOutfit(${arg(o.id)})` }))],
-                ['Pantry', 'food', 'green', hubData.pantry.map(p => ({ n: p.name, sub: [p.zone, p.stock].join(', '), go: `openEdit('pantry', ${arg(p.id)})` }))],
-                ['Beauty', 'star', 'purple', hubData.beauty.map(b => ({ n: b.name, sub: [b.category, b.notes].filter(Boolean).join(', '), go: `openEdit('beauty', ${arg(b.id)})` }))],
-                ['Medicine', 'pill', 'blue', hubData.medicine.map(m => ({ n: m.name, sub: [m.category, m.stock, m.notes].filter(Boolean).join(', '), go: `openEdit('medicine', ${arg(m.id)})` }))],
+                ['Pantry', 'food', 'green', hubData.pantry.map(p => ({ n: p.name, sub: subOf(p, p.zone, p.stock), go: `openEdit('pantry', ${arg(p.id)})` }))],
+                ['Beauty', 'star', 'purple', hubData.beauty.map(b => ({ n: b.name, sub: subOf(b, b.category, b.notes), go: `openEdit('beauty', ${arg(b.id)})` }))],
+                ['Medicine', 'pill', 'blue', hubData.medicine.map(m => ({ n: m.name, sub: subOf(m, m.category, m.stock, m.notes), go: `openEdit('medicine', ${arg(m.id)})` }))],
                 ['Upkeep', 'habit', 'orange', hubData.upkeep.map(u => ({ n: u.name, sub: everySay(u), go: `openEdit('upkeep', ${arg(u.id)})` }))],
                 ['Packing', 'plane', 'teal', hubData.trips.flatMap(t => [{ n: t.name, sub: packedOf(t), go: `openTrip(${arg(t.id)})` }, ...t.items.map(i => ({ n: i.name, sub: `For ${t.name}`, go: `openTrip(${arg(t.id)})` }))])],
-                ['Restock', 'buy', 'teal', hubData.restock.map(r => ({ n: r.name, sub: r.category + (r.done ? ', bought' : ''), go: `openEdit('restock', ${arg(r.id)})` }))]
+                ['Restock', 'buy', 'teal', hubData.restock.map(r => ({ n: r.name, sub: subOf(r, r.category, r.done && 'bought'), go: `openEdit('restock', ${arg(r.id)})` }))]
             ];
             return groups.map(([t, i, h, list]) => ({ t, i, h, hits: list.filter(x => { const s = foldWord(x.n + ' ' + x.sub); return words.every(w => s.includes(w)); }) })).filter(g => g.hits.length);
         }
@@ -2226,7 +2220,7 @@
                 </button>`).join('') || '<p>Nothing expires in the next 60 days.</p>')
                 + (expiring.length > Math.min(soonList.length, 5) ? `<button type="button" class="link" onclick="openUrgent(); urgentAll = true; renderUrgent()">Show all ${expiring.length} dates</button>` : '');
 
-            const list = onlyLeft ? left : hubData.restock.slice().sort((a, b) => a.done - b.done);
+            const list = (onlyLeft ? left : hubData.restock).slice().sort(byNeed);
             $('home-restock-list').innerHTML = list.length
                 ? list.slice(0, 6).map(restockRow).join('') + (list.length > 6 ? `<button type="button" class="link" onclick="switchModule('restock')">Show all ${list.length}</button>` : '')
                 : '<p>Nothing to buy. Type it in the bar and press Enter to add it.</p>';
@@ -2246,7 +2240,7 @@
             $('home-trip-block').classList.toggle('hidden', !next);
             $('home-trip').innerHTML = next ? tripRow(next) : '';
 
-            const meds = hubData.medicine, medsLow = meds.filter(m => m.stock !== 'Full').length;
+            const meds = hubData.medicine, medsLow = meds.filter(m => m.stock !== 'Full' && !notAgain(m)).length;
             $('home-medicine').innerHTML = `<button type="button" class="item" onclick="switchModule('medicine')"><span>${plural(meds.length, 'thing')}<small>${medsLow ? `<span class="soon">${medsLow} running out</span>` : meds.length ? 'Nothing is running out' : 'Painkillers, vitamins, first aid'}</small></span>${ic('right')}</button>`;
 
             const beauty = getSyncedBeautyItems(), soon = beauty.filter(b => { const i = getExpiryInfo(b.expiry); return i && i.days <= 60; }).length;
@@ -2363,6 +2357,8 @@
                                 name: it.name,
                                 category: it.type === 'makeup' ? 'Makeup' : 'Skincare',
                                 notes: '',
+                                again: it.again,
+                                memo: it.memo,
                                 expiry: it.expiry || '',
                                 source: 'room',
                                 parentKey,
@@ -2603,22 +2599,32 @@
         }
 
         // --- ONE EDIT FORM for everything but clothes ---
+        const AGAIN = ['again', 'Buy it again?', [['Not sure', 'idea', 'steel'], ['Must buy', 'buy', 'green'], ['Not anymore', 'x', 'red']]];
+        const NEED = ['need', 'How much you need it', [['Can wait', 'hourglass', 'steel'], ['Must buy', 'buy', 'green']]];
+        const notAgain = x => x.again === 'Not anymore';
+        const mustBuy = x => x.again === 'Must buy' || x.need === 'Must buy';
+        const buyTag = x => mustBuy(x) ? '<em class="tag h-green">Must buy</em>' : notAgain(x) ? '<em class="tag h-red">Not anymore</em>' : '';
+        const memoLine = x => x.memo ? `<small class="memo">${escapeHtml(x.memo)}</small>` : '';
+        const inFurniture = () => Object.keys(SPOTS).flatMap(slot => stuffData[slot] || []);
+        const entriesOf = kind => kind === 'stuff' ? inFurniture() : hubData[kind];
+
         const FORMS = {
-            pantry: { one: 'food', hint: 'Canned tuna', picks: [['zone', 'Where it is', ZONES], ['stock', 'How much is left', [['Full', 'full', 'green'], ['Low', 'half', 'orange'], ['Out', 'empty', 'red']]]], date: [1, 6, 12] },
-            beauty: { one: 'product', hint: 'Juicy lasting tint', picks: [['category', 'Kind', BEAUTY]], notes: true, date: [6, 12, 24] },
-            restock: { one: 'thing to buy', hint: 'Oat milk', picks: [['category', 'Kind', BUY]] },
-            medicine: { one: 'medicine', hint: 'Paracetamol', picks: [['category', 'Kind', MEDS], ['stock', 'How much is left', [['Full', 'full', 'green'], ['Low', 'half', 'orange'], ['Out', 'empty', 'red']]]], notes: true, notesLabel: 'What it is for', notesHint: 'Headache', date: [6, 12, 24] },
+            stuff: { one: 'thing', hint: 'Lip tint', picks: [AGAIN], memo: true, date: [6, 12, 24] },
+            pantry: { one: 'food', hint: 'Canned tuna', picks: [['zone', 'Where it is', ZONES], ['stock', 'How much is left', [['Full', 'full', 'green'], ['Low', 'half', 'orange'], ['Out', 'empty', 'red']]], AGAIN], memo: true, date: [1, 6, 12] },
+            beauty: { one: 'product', hint: 'Juicy lasting tint', picks: [['category', 'Kind', BEAUTY], AGAIN], notes: true, notesLabel: 'Shade', memo: true, date: [6, 12, 24] },
+            restock: { one: 'thing to buy', hint: 'Oat milk', picks: [['category', 'Kind', BUY], NEED], memo: true },
+            medicine: { one: 'medicine', hint: 'Paracetamol', picks: [['category', 'Kind', MEDS], ['stock', 'How much is left', [['Full', 'full', 'green'], ['Low', 'half', 'orange'], ['Out', 'empty', 'red']]], AGAIN], notes: true, memo: true, notesLabel: 'What it is for', notesHint: 'Headache', date: [6, 12, 24] },
             trips: { one: 'trip', hint: 'Beach weekend', picks: [], date: [], dateKey: 'date', dateLabel: 'When you leave', fresh: () => ({ items: [] }) },
             upkeep: { one: 'task', hint: 'Change the bedsheets', picks: [], every: true, date: [], dateKey: 'last', dateLabel: 'When you last did it' }
         };
         let editing = null;
 
         function openEdit(kind, id = null) {
-            const f = FORMS[kind], was = id && hubData[kind].find(x => x.id === id);
+            const f = FORMS[kind], was = id && entriesOf(kind).find(x => x.id === id);
             if (id && !was) return;
             const firstPick = { pantry: pantryFilter, beauty: beautyView, restock: restockView, medicine: medicineView }[kind];
             editing = { kind, id, vals: {} };
-            f.picks.forEach(([key, , opts], n) => { editing.vals[key] = was ? was[key] : n === 0 && activeModule === kind && firstPick !== 'All' ? firstPick : opts[0][0]; });
+            f.picks.forEach(([key, , opts], n) => { editing.vals[key] = was ? was[key] || opts[0][0] : n === 0 && activeModule === kind && firstPick && firstPick !== 'All' ? firstPick : opts[0][0]; });
             $('edit-form').innerHTML = `
                 <div class="between"><h2 id="edit-title">${was ? 'Edit ' : 'Add '}${f.one}</h2><button type="button" class="help" onclick="closeDialogs()" title="Close" aria-label="Close">${ic('x')}</button></div>
                 <label class="field">Name<input id="e-name" required autocomplete="off" placeholder="${f.hint}" value="${escapeHtml(was?.name)}"></label>
@@ -2627,8 +2633,10 @@
                 ${f.every ? `<div class="field"><span>How often</span><div class="two"><input id="e-every" type="number" inputmode="numeric" min="1" max="365" step="1" required aria-label="How many" value="${Number(was?.every) || 2}"><select id="e-unit" aria-label="Days, weeks or months">${UNITS.map(u => `<option ${u === (was?.unit || 'weeks') ? 'selected' : ''}>${u}</option>`).join('')}</select></div></div>` : ''}
                 ${f.date ? `<label class="field">${f.dateLabel || 'Expires'}<input id="e-expiry" type="date" value="${escapeHtml(was?.[f.dateKey || 'expiry'])}"></label>` : ''}
                 ${f.date?.length ? `<div class="pick" style="--n:4">${f.date.map(m => `<button type="button" onclick="$('e-expiry').value = getDateOffsetMonths(${m})">+${m}M</button>`).join('')}<button type="button" onclick="$('e-expiry').value = ''">None</button></div>` : ''}
+                ${f.memo ? `<label class="field">Notes<textarea id="e-memo" rows="2" placeholder="${kind === 'restock' ? 'The big bottle, only on sale' : 'Too drying, try another brand'}">${escapeHtml(was?.memo)}</textarea></label>` : ''}
                 <button class="main">Save</button>
-                ${was ? `<div class="between">${['pantry', 'beauty', 'medicine'].includes(kind) ? `<button type="button" class="link" onclick="closeDialogs(); restockFrom('${kind}', ${arg(id)})">Add to Restock</button>` : '<span></span>'}<button type="button" class="link bad" onclick="closeDialogs(); deleteEntry('${kind}', ${arg(id)})">Delete</button></div>` : ''}`;
+                ${kind === 'stuff' ? `<button type="button" class="link" onclick="leaveTo(() => seeStuff(${arg(id)}))">See where it is</button>` : ''}
+                ${was ? `<div class="between">${['pantry', 'beauty', 'medicine', 'stuff'].includes(kind) && !notAgain(was) ? `<button type="button" class="link" onclick="closeDialogs(); restockFrom('${kind}', ${arg(id)})">Add to Restock</button>` : '<span></span>'}<button type="button" class="link bad" onclick="closeDialogs(); deleteEntry('${kind}', ${arg(id)})">Delete</button></div>` : ''}`;
             openDialog('edit');
             if (!was) $('e-name').focus();
         }
@@ -2646,21 +2654,24 @@
             if (FORMS[kind].notes) x.notes = $('e-notes').value.trim();
             if (FORMS[kind].date) x[FORMS[kind].dateKey || 'expiry'] = $('e-expiry').value || '';
             if (FORMS[kind].every) Object.assign(x, { every: Math.max(1, Math.round(Number($('e-every').value)) || 1), unit: $('e-unit').value });
-            const was = id && hubData[kind].find(y => y.id === id);
+            if (FORMS[kind].memo) x.memo = $('e-memo').value.trim();
+            const was = id && entriesOf(kind).find(y => y.id === id);
             if (was) Object.assign(was, x);
             else hubData[kind].unshift({ id: newId(kind[0]), ...x, ...(kind === 'restock' ? { done: false } : {}), ...FORMS[kind].fresh?.() });
             if (!was && kind === 'trips') tripOpen = hubData.trips[0].id;
             closeDialogs();
-            saveHubData();
+            if (kind === 'stuff') { saveStuff(); refreshSlotPanel(); } else saveHubData();
             renderActive();
             showToast(was ? 'Saved' : `Added ${name}`);
         }
 
-        const deleteEntry = (kind, id) => removeWithUndo(kind, id, x => `Deleted ${x.name}`);
+        const slotHolding = id => Object.keys(SPOTS).find(slot => (stuffData[slot] || []).some(x => x.id === id));
+        const seeStuff = id => jumpToSlotFromInventory(SPOTS[slotHolding(id)].key, slotHolding(id));
+        const deleteEntry = (kind, id) => kind === 'stuff' ? removeStuffFromSlot(slotHolding(id), id) : removeWithUndo(kind, id, x => `Deleted ${x.name}`);
 
         function restockFrom(kind, id) {
-            const x = kind !== 'beauty' ? hubData[kind].find(p => p.id === id) : getSyncedBeautyItems().find(b => b.id === id);
-            if (x) pushToRestock(x.name, { pantry: 'Grocery', medicine: 'Health' }[kind] || 'Beauty');
+            const x = kind !== 'beauty' ? entriesOf(kind).find(p => p.id === id) : getSyncedBeautyItems().find(b => b.id === id);
+            if (x) pushToRestock(x.name, { pantry: 'Grocery', medicine: 'Health' }[kind] || (kind === 'stuff' && !['makeup', 'bottles'].includes(x.type) ? 'Home' : 'Beauty'), x);
             if ($('urgent').open) renderUrgent();
             renderActive();
         }
@@ -2698,6 +2709,7 @@
             $('w-location').value = at.key ? '' : w?.location || '';
             $('w-show').classList.toggle('hidden', !w || !at.slot);
             $('w-vibe').value = w?.vibe || '';
+            $('w-memo').value = w?.memo || '';
             $('w-delete').classList.toggle('hidden', !w);
             $('w-photo-label').textContent = keptPhoto ? 'Change the photo' : 'Choose a photo';
             if (keptPhoto) {
@@ -3002,6 +3014,7 @@
                 slot: $('w-slot').value,
                 location: $('w-slot').value ? spotSay($('w-slot').value) : $('w-location').value.trim(),
                 vibe: $('w-vibe').value.trim(),
+                memo: $('w-memo').value.trim(),
                 photo,
                 isCutout: pendingWardrobePhoto ? /^data:image\/(webp|png)/.test(photo) : keptCutout
             };
@@ -3137,7 +3150,7 @@
             $('wardrobe-cat-filters').innerHTML = ['All', ...cats].map(c => `<button type="button" aria-pressed="${wardrobeFilter === c}" onclick="setWardrobeFilter('${c}')">${c}<small>${c === 'All' ? base.length : base.filter(w => w.category === c).length}</small></button>`).join('');
 
             $('wardrobe-grid').innerHTML = base.filter(w => wardrobeFilter === 'All' || w.category === wardrobeFilter).map(w => `<div class="cloth">
-                    <button type="button" onclick="openPiece(${arg(w.id)})" title="Edit">${clothPic(w)}<span class="what">${escapeHtml(w.name)}<small>${escapeHtml([w.vibe, placeSay(w)].filter(Boolean).join(', '))}</small></span></button>
+                    <button type="button" onclick="openPiece(${arg(w.id)})" title="Edit">${clothPic(w)}<span class="what">${escapeHtml(w.name)}<small>${escapeHtml([w.vibe, placeSay(w)].filter(Boolean).join(', '))}</small>${memoLine(w)}</span></button>
                     <div class="feet"><button type="button" class="${w.clean ? 'h-green' : 'h-blue'}" onclick="toggleWardrobeClean(${arg(w.id)})" title="${w.clean ? 'Move to the laundry' : 'Mark as clean'}">${ic(w.clean ? 'check' : 'wash', 17)}${w.clean ? 'Clean' : 'Laundry'}</button>
                     ${placeOf(w).slot ? `<button type="button" class="help" onclick="jumpToSlotFromInventory(${arg(placeOf(w).key)}, ${arg(placeOf(w).slot)})" title="See it in the room" aria-label="See ${escapeHtml(w.name)} in the room">${ic('house', 18)}</button>` : ''}</div>
                 </div>`).join('') || `<p style="grid-column:1/-1">${wardrobeView === 'laundry' ? 'Nothing is in the laundry.' : 'No clothes yet. Add one with a photo and its background comes off by itself.'}</p>`;
@@ -3153,15 +3166,17 @@
             renderActive();
         }
 
-        function pushToRestock(name, category) {
+        // from is the product it came from, which brings its notes along.
+        function pushToRestock(name, category, from = null) {
             if (hubData.restock.some(r => !r.done && r.name.toLowerCase() === name.toLowerCase())) {
                 showToast(`${name} is already on your list`);
                 return;
             }
-            const x = { id: newId('r'), name, category: category || 'Grocery', done: false };
+            const known = from || [...hubData.pantry, ...hubData.beauty, ...hubData.medicine, ...inFurniture()].find(p => p.name.toLowerCase() === name.toLowerCase()) || {};
+            const x = { id: newId('r'), name, category: category || 'Grocery', need: known.again === 'Must buy' ? 'Must buy' : 'Can wait', memo: known.memo || '', done: false };
             hubData.restock.unshift(x);
             saveHubData();
-            showToast(`Restock: ${name}`, () => { hubData.restock = hubData.restock.filter(r => r.id !== x.id); saveHubData(); renderActive(); });
+            showToast(notAgain(known) ? `Added, but you marked ${name} as not anymore` : `Restock: ${name}`, () => { hubData.restock = hubData.restock.filter(r => r.id !== x.id); saveHubData(); renderActive(); });
         }
 
         function setPantryFilter(z) {
@@ -3178,12 +3193,12 @@
                 return list.length ? `<div class="group"><h3 class="hue h-${h}">${ic(i)}${escapeHtml(k)}<small>${list.length}</small></h3>${list.map(row).join('')}</div>` : '';
             }).join('');
         };
-        const buyButton = (kind, x) => `<button type="button" class="help" onclick="restockFrom('${kind}', ${arg(x.id)})" title="Add to Restock" aria-label="Add ${escapeHtml(x.name)} to Restock">${ic('buy')}</button>`;
+        const buyButton = (kind, x) => notAgain(x) ? '' : `<button type="button" class="help" onclick="restockFrom('${kind}', ${arg(x.id)})" title="Add to Restock" aria-label="Add ${escapeHtml(x.name)} to Restock">${ic('buy')}</button>`;
 
         // Something with an amount left: its date, Full / Low / Out, and Restock.
         function stockRow(kind, x) {
             const hue = { Full: 'green', Low: 'orange', Out: 'red' }[x.stock] || 'steel';
-            return `<div class="row"><button type="button" class="item" onclick="openEdit('${kind}', ${arg(x.id)})"><span>${escapeHtml(x.name)}<small>${[x.notes ? escapeHtml(x.notes) : '', expirySay(x.expiry) || (x.notes ? '' : 'No date')].filter(Boolean).join(', ')}</small></span></button>
+            return `<div class="row"><button type="button" class="item" onclick="openEdit('${kind}', ${arg(x.id)})"><span>${escapeHtml(x.name)}${buyTag(x)}<small>${[x.notes ? escapeHtml(x.notes) : '', expirySay(x.expiry) || (x.notes ? '' : 'No date')].filter(Boolean).join(', ')}</small>${memoLine(x)}</span></button>
                 <button type="button" class="stock h-${hue}" onclick="cycleStock('${kind}', ${arg(x.id)})" title="Full, Low or Out" aria-label="${escapeHtml(x.name)} is ${escapeHtml(x.stock)}. Change it"><i>${escapeHtml(x.stock)}</i></button>${buyButton(kind, x)}</div>`;
         }
 
@@ -3211,7 +3226,7 @@
             $('beauty-views').innerHTML = viewTabs([['All', 'All', 'list', 'purple'], ...BEAUTY.map(([k, i, h]) => [k, k, i, h])], beautyView, 'setBeautyView');
             $('beauty-stats').textContent = [plural(all.length, 'product'), soon && `${soon} to use up soon`, gone && `${gone} expired`].filter(Boolean).join(', ');
 
-            const row = b => `<div class="row"><button type="button" class="item" onclick="${b.source === 'room' ? `jumpToSlotFromInventory(${arg(b.parentKey)}, ${arg(b.slotId)})` : `openEdit('beauty', ${arg(b.id)})`}" title="${b.source === 'room' ? 'See where it is' : 'Edit'}"><span>${escapeHtml(b.name)}<small>${escapeHtml(b.source === 'room' ? b.location : b.notes)}</small></span>${b.expiry ? `<small>${expirySay(b.expiry)}</small>` : ''}</button>${buyButton('beauty', b)}</div>`;
+            const row = b => `<div class="row"><button type="button" class="item" onclick="openEdit('${b.source === 'room' ? 'stuff' : 'beauty'}', ${arg(b.id)})" title="Edit"><span>${escapeHtml(b.name)}${buyTag(b)}<small>${escapeHtml(b.source === 'room' ? b.location : b.notes)}</small>${memoLine(b)}</span>${b.expiry ? `<small>${expirySay(b.expiry)}</small>` : ''}</button>${buyButton('beauty', b)}</div>`;
             $('beauty-list').classList.toggle('one', beautyView !== 'All');
             $('beauty-list').innerHTML = grouped(BEAUTY, all.filter(b => beautyView === 'All' || b.category === beautyView), 'category', row) || '<p>Nothing here yet. Press Product to add one, or put makeup and skincare in your room.</p>';
         }
@@ -3258,7 +3273,8 @@
 
         const restockRow = r => `<div class="row ${r.done ? 'done' : ''}">
             <button type="button" class="tick" role="checkbox" aria-checked="${!!r.done}" aria-label="Bought ${escapeHtml(r.name)}" onclick="toggleRestockDone(${arg(r.id)})"><i>${ic('check', 16)}</i></button>
-            <button type="button" class="item" onclick="openEdit('restock', ${arg(r.id)})"><span>${escapeHtml(r.name)}</span><small>${escapeHtml(r.category)}</small></button></div>`;
+            <button type="button" class="item" onclick="openEdit('restock', ${arg(r.id)})"><span>${escapeHtml(r.name)}${r.done ? '' : buyTag(r)}${memoLine(r)}</span><small>${escapeHtml(r.category)}</small></button></div>`;
+        const byNeed = (a, b) => Number(!!a.done) - Number(!!b.done) || Number(mustBuy(b)) - Number(mustBuy(a));
 
         function renderRestockModule() {
             const all = hubData.restock, left = all.filter(r => !r.done).length;
@@ -3266,7 +3282,7 @@
             $('restock-stats').textContent = left ? `${left} to buy` : 'Nothing to buy';
             $('restock-clear').disabled = left === all.length;
             $('r-cat').classList.toggle('hidden', restockView !== 'All');
-            const list = all.filter(r => restockView === 'All' || r.category === restockView).sort((a, b) => Number(a.done) - Number(b.done));
+            const list = all.filter(r => restockView === 'All' || r.category === restockView).sort(byNeed);
             $('restock-list').innerHTML = list.map(restockRow).join('') || '<p>Nothing on this list.</p>';
         }
 
