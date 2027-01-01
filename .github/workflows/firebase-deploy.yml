@@ -1,0 +1,52 @@
+name: Deploy to Firebase Hosting
+
+# Publishes public/ to https://hello-orrery.web.app on every push to main
+# that changes the site. It can also be run by hand from the Actions tab.
+# Hosting only, so it stays within the free Spark plan.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/**"
+      - "firebase.json"
+      - ".firebaserc"
+      - ".github/workflows/firebase-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-hosting-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check that the deploy secret is set
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_HELLO_ORRERY }}
+        run: |
+          if [ -z "$SERVICE_ACCOUNT" ]; then
+            echo "::error::Add the FIREBASE_SERVICE_ACCOUNT_HELLO_ORRERY secret under Settings > Secrets and variables > Actions, then re-run this workflow."
+            exit 1
+          fi
+          if ! jq -e '.type == "service_account" and .project_id == "hello-orrery"' <<< "$SERVICE_ACCOUNT" > /dev/null 2>&1; then
+            echo "::error::FIREBASE_SERVICE_ACCOUNT_HELLO_ORRERY is not a service account JSON key for hello-orrery. Paste the whole downloaded file, including the outer braces."
+            exit 1
+          fi
+
+      # Actions are pinned to commits because this job handles a private key.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0.12.0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_HELLO_ORRERY }}
+          projectId: hello-orrery
+          channelId: live
+          firebaseToolsVersion: "16.0.1"
